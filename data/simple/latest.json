@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "status": "exceptions",
-  "analysis_date": "2026-12-03",
+  "analysis_date": "2026-12-04",
   "cycle": {
-    "start": "2026-12-02T12:00:00+01:00",
-    "end": "2026-12-03T11:59:59+01:00",
+    "start": "2026-12-03T12:00:00+01:00",
+    "end": "2026-12-04T11:59:59+01:00",
     "timezone": "Europe/Berlin"
   },
   "advice_window": {
@@ -12,213 +12,201 @@
     "end": "11:59",
     "label": "11:00–11:59 Uhr"
   },
-  "generated_at": "2026-12-04T03:34:36+01:00",
+  "generated_at": "2026-12-05T03:44:11+01:00",
   "overall": {
-    "eligible_station_fuels": 32256,
-    "confirmed_station_fuels": 32085,
-    "exception_station_fuels": 171,
-    "confirmation_rate": 0.994699,
-    "flat_profiles_inferred": 877,
-    "excluded_station_fuels": 17928,
+    "eligible_station_fuels": 39773,
+    "confirmed_station_fuels": 39569,
+    "exception_station_fuels": 204,
+    "confirmation_rate": 0.994871,
+    "flat_profiles_inferred": 146,
+    "excluded_station_fuels": 10411,
     "excluded_by_reason": {
-      "invalid_price": 816,
-      "missing_cycle": 11877,
-      "stale_profile": 5235
+      "invalid_price": 1197,
+      "missing_cycle": 4027,
+      "stale_profile": 5187
     },
     "savings_eur_per_liter": {
       "minimum": 0.0,
-      "average": 0.261,
-      "median": 0.27,
+      "average": 0.264,
+      "median": 0.28,
       "p95": 0.37,
-      "maximum": 0.808
+      "maximum": 0.72
     }
   },
   "savings_distributions": {
     "all": {
       "grain": "station_fuel",
-      "sample_size": 32256,
+      "sample_size": 39773,
       "bin_width_eur_per_liter": 0.05,
       "bins": [
         {
           "lower": 0.0,
           "upper": 0.05,
-          "count": 1536,
+          "count": 1976,
           "includes_upper": false
         },
         {
           "lower": 0.05,
           "upper": 0.1,
-          "count": 386,
+          "count": 865,
           "includes_upper": false
         },
         {
           "lower": 0.1,
           "upper": 0.15,
-          "count": 1397,
+          "count": 1246,
           "includes_upper": false
         },
         {
           "lower": 0.15,
           "upper": 0.2,
-          "count": 2892,
+          "count": 2909,
           "includes_upper": false
         },
         {
           "lower": 0.2,
           "upper": 0.25,
-          "count": 5806,
+          "count": 6170,
           "includes_upper": false
         },
         {
           "lower": 0.25,
           "upper": 0.3,
-          "count": 7893,
+          "count": 10071,
           "includes_upper": false
         },
         {
           "lower": 0.3,
           "upper": 0.35,
-          "count": 8339,
+          "count": 10809,
           "includes_upper": false
         },
         {
           "lower": 0.35,
           "upper": 0.4,
-          "count": 3118,
+          "count": 5219,
           "includes_upper": false
         },
         {
           "lower": 0.4,
           "upper": 0.45,
-          "count": 764,
+          "count": 415,
           "includes_upper": false
         },
         {
           "lower": 0.45,
           "upper": 0.5,
-          "count": 82,
+          "count": 60,
           "includes_upper": false
         },
         {
           "lower": 0.5,
           "upper": 0.55,
-          "count": 18,
+          "count": 13,
           "includes_upper": false
         },
         {
           "lower": 0.55,
           "upper": 0.6,
-          "count": 4,
+          "count": 6,
           "includes_upper": false
         },
         {
           "lower": 0.6,
           "upper": 0.65,
-          "count": 12,
+          "count": 8,
           "includes_upper": false
         },
         {
           "lower": 0.65,
           "upper": 0.7,
-          "count": 6,
+          "count": 4,
           "includes_upper": false
         },
         {
           "lower": 0.7,
           "upper": 0.75,
           "count": 2,
-          "includes_upper": false
-        },
-        {
-          "lower": 0.75,
-          "upper": 0.8,
-          "count": 0,
-          "includes_upper": false
-        },
-        {
-          "lower": 0.8,
-          "upper": 0.85,
-          "count": 1,
           "includes_upper": true
         }
       ],
       "savings_eur_per_liter": {
         "minimum": 0.0,
-        "average": 0.261,
-        "median": 0.27,
+        "average": 0.264,
+        "median": 0.28,
         "p95": 0.37,
-        "maximum": 0.808
+        "maximum": 0.72
       }
     },
     "diesel": {
       "grain": "station",
-      "sample_size": 11048,
+      "sample_size": 13649,
       "bin_width_eur_per_liter": 0.05,
       "bins": [
         {
           "lower": 0.0,
           "upper": 0.05,
-          "count": 567,
+          "count": 730,
           "includes_upper": false
         },
         {
           "lower": 0.05,
           "upper": 0.1,
-          "count": 141,
+          "count": 244,
           "includes_upper": false
         },
         {
           "lower": 0.1,
           "upper": 0.15,
-          "count": 594,
+          "count": 476,
           "includes_upper": false
         },
         {
           "lower": 0.15,
           "upper": 0.2,
-          "count": 1383,
+          "count": 1340,
           "includes_upper": false
         },
         {
           "lower": 0.2,
           "upper": 0.25,
-          "count": 2463,
+          "count": 2728,
           "includes_upper": false
         },
         {
           "lower": 0.25,
           "upper": 0.3,
-          "count": 3810,
+          "count": 4736,
           "includes_upper": false
         },
         {
           "lower": 0.3,
           "upper": 0.35,
-          "count": 1782,
+          "count": 2725,
           "includes_upper": false
         },
         {
           "lower": 0.35,
           "upper": 0.4,
-          "count": 280,
+          "count": 613,
           "includes_upper": false
         },
         {
           "lower": 0.4,
           "upper": 0.45,
-          "count": 19,
+          "count": 45,
           "includes_upper": false
         },
         {
           "lower": 0.45,
           "upper": 0.5,
-          "count": 4,
+          "count": 6,
           "includes_upper": false
         },
         {
           "lower": 0.5,
           "upper": 0.55,
-          "count": 2,
+          "count": 3,
           "includes_upper": false
         },
         {
@@ -230,209 +218,93 @@
       ],
       "savings_eur_per_liter": {
         "minimum": 0.0,
-        "average": 0.237,
-        "median": 0.25,
-        "p95": 0.34,
-        "maximum": 0.57
+        "average": 0.245,
+        "median": 0.26,
+        "p95": 0.35,
+        "maximum": 0.58
       }
     },
     "e10": {
       "grain": "station",
-      "sample_size": 10378,
+      "sample_size": 12795,
       "bin_width_eur_per_liter": 0.05,
       "bins": [
         {
           "lower": 0.0,
           "upper": 0.05,
-          "count": 432,
+          "count": 568,
           "includes_upper": false
         },
         {
           "lower": 0.05,
           "upper": 0.1,
-          "count": 110,
+          "count": 332,
           "includes_upper": false
         },
         {
           "lower": 0.1,
           "upper": 0.15,
-          "count": 388,
+          "count": 326,
           "includes_upper": false
         },
         {
           "lower": 0.15,
           "upper": 0.2,
-          "count": 712,
+          "count": 726,
           "includes_upper": false
         },
         {
           "lower": 0.2,
           "upper": 0.25,
-          "count": 1557,
+          "count": 1635,
           "includes_upper": false
         },
         {
           "lower": 0.25,
           "upper": 0.3,
-          "count": 2027,
+          "count": 2582,
           "includes_upper": false
         },
         {
           "lower": 0.3,
           "upper": 0.35,
-          "count": 3225,
+          "count": 4110,
           "includes_upper": false
         },
         {
           "lower": 0.35,
           "upper": 0.4,
-          "count": 1504,
+          "count": 2302,
           "includes_upper": false
         },
         {
           "lower": 0.4,
           "upper": 0.45,
-          "count": 367,
+          "count": 172,
           "includes_upper": false
         },
         {
           "lower": 0.45,
           "upper": 0.5,
-          "count": 37,
+          "count": 28,
           "includes_upper": false
         },
         {
           "lower": 0.5,
           "upper": 0.55,
-          "count": 8,
+          "count": 6,
           "includes_upper": false
         },
         {
           "lower": 0.55,
           "upper": 0.6,
-          "count": 0,
+          "count": 1,
           "includes_upper": false
         },
         {
           "lower": 0.6,
           "upper": 0.65,
-          "count": 5,
-          "includes_upper": false
-        },
-        {
-          "lower": 0.65,
-          "upper": 0.7,
           "count": 4,
-          "includes_upper": false
-        },
-        {
-          "lower": 0.7,
-          "upper": 0.75,
-          "count": 1,
-          "includes_upper": false
-        },
-        {
-          "lower": 0.75,
-          "upper": 0.8,
-          "count": 0,
-          "includes_upper": false
-        },
-        {
-          "lower": 0.8,
-          "upper": 0.85,
-          "count": 1,
-          "includes_upper": true
-        }
-      ],
-      "savings_eur_per_liter": {
-        "minimum": 0.0,
-        "average": 0.275,
-        "median": 0.29,
-        "p95": 0.39,
-        "maximum": 0.808
-      }
-    },
-    "e5": {
-      "grain": "station",
-      "sample_size": 10830,
-      "bin_width_eur_per_liter": 0.05,
-      "bins": [
-        {
-          "lower": 0.0,
-          "upper": 0.05,
-          "count": 537,
-          "includes_upper": false
-        },
-        {
-          "lower": 0.05,
-          "upper": 0.1,
-          "count": 135,
-          "includes_upper": false
-        },
-        {
-          "lower": 0.1,
-          "upper": 0.15,
-          "count": 415,
-          "includes_upper": false
-        },
-        {
-          "lower": 0.15,
-          "upper": 0.2,
-          "count": 797,
-          "includes_upper": false
-        },
-        {
-          "lower": 0.2,
-          "upper": 0.25,
-          "count": 1786,
-          "includes_upper": false
-        },
-        {
-          "lower": 0.25,
-          "upper": 0.3,
-          "count": 2056,
-          "includes_upper": false
-        },
-        {
-          "lower": 0.3,
-          "upper": 0.35,
-          "count": 3332,
-          "includes_upper": false
-        },
-        {
-          "lower": 0.35,
-          "upper": 0.4,
-          "count": 1334,
-          "includes_upper": false
-        },
-        {
-          "lower": 0.4,
-          "upper": 0.45,
-          "count": 378,
-          "includes_upper": false
-        },
-        {
-          "lower": 0.45,
-          "upper": 0.5,
-          "count": 41,
-          "includes_upper": false
-        },
-        {
-          "lower": 0.5,
-          "upper": 0.55,
-          "count": 8,
-          "includes_upper": false
-        },
-        {
-          "lower": 0.55,
-          "upper": 0.6,
-          "count": 1,
-          "includes_upper": false
-        },
-        {
-          "lower": 0.6,
-          "upper": 0.65,
-          "count": 7,
           "includes_upper": false
         },
         {
@@ -450,84 +322,188 @@
       ],
       "savings_eur_per_liter": {
         "minimum": 0.0,
-        "average": 0.272,
-        "median": 0.29,
-        "p95": 0.39,
-        "maximum": 0.74
+        "average": 0.276,
+        "median": 0.3,
+        "p95": 0.38,
+        "maximum": 0.72
+      }
+    },
+    "e5": {
+      "grain": "station",
+      "sample_size": 13329,
+      "bin_width_eur_per_liter": 0.05,
+      "bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.05,
+          "count": 678,
+          "includes_upper": false
+        },
+        {
+          "lower": 0.05,
+          "upper": 0.1,
+          "count": 289,
+          "includes_upper": false
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.15,
+          "count": 444,
+          "includes_upper": false
+        },
+        {
+          "lower": 0.15,
+          "upper": 0.2,
+          "count": 843,
+          "includes_upper": false
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.25,
+          "count": 1807,
+          "includes_upper": false
+        },
+        {
+          "lower": 0.25,
+          "upper": 0.3,
+          "count": 2753,
+          "includes_upper": false
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.35,
+          "count": 3974,
+          "includes_upper": false
+        },
+        {
+          "lower": 0.35,
+          "upper": 0.4,
+          "count": 2304,
+          "includes_upper": false
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.45,
+          "count": 198,
+          "includes_upper": false
+        },
+        {
+          "lower": 0.45,
+          "upper": 0.5,
+          "count": 26,
+          "includes_upper": false
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.55,
+          "count": 4,
+          "includes_upper": false
+        },
+        {
+          "lower": 0.55,
+          "upper": 0.6,
+          "count": 2,
+          "includes_upper": false
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.65,
+          "count": 4,
+          "includes_upper": false
+        },
+        {
+          "lower": 0.65,
+          "upper": 0.7,
+          "count": 2,
+          "includes_upper": false
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.75,
+          "count": 1,
+          "includes_upper": true
+        }
+      ],
+      "savings_eur_per_liter": {
+        "minimum": 0.0,
+        "average": 0.273,
+        "median": 0.3,
+        "p95": 0.38,
+        "maximum": 0.72
       }
     }
   },
   "fuels": {
     "diesel": {
-      "eligible_station_fuels": 11048,
-      "confirmed_station_fuels": 10987,
-      "exception_station_fuels": 61,
-      "confirmation_rate": 0.994479,
-      "flat_profiles_inferred": 324,
-      "excluded_station_fuels": 5680,
+      "eligible_station_fuels": 13649,
+      "confirmed_station_fuels": 13591,
+      "exception_station_fuels": 58,
+      "confirmation_rate": 0.995751,
+      "flat_profiles_inferred": 50,
+      "excluded_station_fuels": 3079,
       "excluded_by_reason": {
-        "invalid_price": 6,
-        "missing_cycle": 3929,
-        "stale_profile": 1745
+        "invalid_price": 9,
+        "missing_cycle": 1341,
+        "stale_profile": 1729
       },
       "savings_eur_per_liter": {
         "minimum": 0.0,
-        "average": 0.237,
-        "median": 0.25,
-        "p95": 0.34,
-        "maximum": 0.57
+        "average": 0.245,
+        "median": 0.26,
+        "p95": 0.35,
+        "maximum": 0.58
       }
     },
     "e10": {
-      "eligible_station_fuels": 10378,
-      "confirmed_station_fuels": 10325,
-      "exception_station_fuels": 53,
-      "confirmation_rate": 0.994893,
-      "flat_profiles_inferred": 238,
-      "excluded_station_fuels": 6350,
+      "eligible_station_fuels": 12795,
+      "confirmed_station_fuels": 12730,
+      "exception_station_fuels": 65,
+      "confirmation_rate": 0.99492,
+      "flat_profiles_inferred": 46,
+      "excluded_station_fuels": 3933,
       "excluded_by_reason": {
-        "invalid_price": 590,
-        "missing_cycle": 4015,
-        "stale_profile": 1745
+        "invalid_price": 859,
+        "missing_cycle": 1345,
+        "stale_profile": 1729
       },
       "savings_eur_per_liter": {
         "minimum": 0.0,
-        "average": 0.275,
-        "median": 0.29,
-        "p95": 0.39,
-        "maximum": 0.808
+        "average": 0.276,
+        "median": 0.3,
+        "p95": 0.38,
+        "maximum": 0.72
       }
     },
     "e5": {
-      "eligible_station_fuels": 10830,
-      "confirmed_station_fuels": 10773,
-      "exception_station_fuels": 57,
-      "confirmation_rate": 0.994737,
-      "flat_profiles_inferred": 315,
-      "excluded_station_fuels": 5898,
+      "eligible_station_fuels": 13329,
+      "confirmed_station_fuels": 13248,
+      "exception_station_fuels": 81,
+      "confirmation_rate": 0.993923,
+      "flat_profiles_inferred": 50,
+      "excluded_station_fuels": 3399,
       "excluded_by_reason": {
-        "invalid_price": 220,
-        "missing_cycle": 3933,
-        "stale_profile": 1745
+        "invalid_price": 329,
+        "missing_cycle": 1341,
+        "stale_profile": 1729
       },
       "savings_eur_per_liter": {
         "minimum": 0.0,
-        "average": 0.272,
-        "median": 0.29,
-        "p95": 0.39,
-        "maximum": 0.74
+        "average": 0.273,
+        "median": 0.3,
+        "p95": 0.38,
+        "maximum": 0.72
       }
     }
   },
   "top_savings": [
     {
-      "station_uuid": "9b55295c-adb9-4a64-9197-bbea2551b6f7",
-      "name": "K+K Tankstelle Ahaus",
-      "brand": "K+K Klaas & Kock",
-      "city": "Ahaus",
-      "fuel": "e10",
-      "fuel_label": "E10",
-      "saving_eur_per_liter": 0.808
+      "station_uuid": "a633a067-e6b0-40aa-9a36-d45481518d70",
+      "name": "SB Tankstelle Handelshof",
+      "brand": "BFT",
+      "city": "Arnsberg",
+      "fuel": "e5",
+      "fuel_label": "E5",
+      "saving_eur_per_liter": 0.72
     },
     {
       "station_uuid": "a633a067-e6b0-40aa-9a36-d45481518d70",
@@ -536,25 +512,7 @@
       "city": "Arnsberg",
       "fuel": "e10",
       "fuel_label": "E10",
-      "saving_eur_per_liter": 0.74
-    },
-    {
-      "station_uuid": "a633a067-e6b0-40aa-9a36-d45481518d70",
-      "name": "SB Tankstelle Handelshof",
-      "brand": "BFT",
-      "city": "Arnsberg",
-      "fuel": "e5",
-      "fuel_label": "E5",
-      "saving_eur_per_liter": 0.74
-    },
-    {
-      "station_uuid": "b8c57de9-8548-44ab-ab95-4deb1bba8287",
-      "name": "TK Hambrücken 8",
-      "brand": "Eberhardt Hambrücken",
-      "city": "Hambruecken",
-      "fuel": "e10",
-      "fuel_label": "E10",
-      "saving_eur_per_liter": 0.66
+      "saving_eur_per_liter": 0.72
     },
     {
       "station_uuid": "5c842360-1841-4b83-863e-e1bd4d96ab1d",
@@ -563,16 +521,7 @@
       "city": "Forst",
       "fuel": "e10",
       "fuel_label": "E10",
-      "saving_eur_per_liter": 0.66
-    },
-    {
-      "station_uuid": "b8c57de9-8548-44ab-ab95-4deb1bba8287",
-      "name": "TK Hambrücken 8",
-      "brand": "Eberhardt Hambrücken",
-      "city": "Hambruecken",
-      "fuel": "e5",
-      "fuel_label": "E5",
-      "saving_eur_per_liter": 0.66
+      "saving_eur_per_liter": 0.67
     },
     {
       "station_uuid": "5c842360-1841-4b83-863e-e1bd4d96ab1d",
@@ -581,25 +530,7 @@
       "city": "Forst",
       "fuel": "e5",
       "fuel_label": "E5",
-      "saving_eur_per_liter": 0.66
-    },
-    {
-      "station_uuid": "247a52d6-dbbd-42c3-aedf-db4e42d76ca6",
-      "name": "TK Ubstadt 10",
-      "brand": "Eberhardt Ubstadt",
-      "city": "Ubstadt-Weiher",
-      "fuel": "e10",
-      "fuel_label": "E10",
-      "saving_eur_per_liter": 0.65
-    },
-    {
-      "station_uuid": "afa10f8f-46b0-4826-98ca-0b903ef8da06",
-      "name": "TK Unteröwisheim 11",
-      "brand": "Eberhardt Unteröwisheim",
-      "city": "Kraichtal",
-      "fuel": "e10",
-      "fuel_label": "E10",
-      "saving_eur_per_liter": 0.65
+      "saving_eur_per_liter": 0.67
     },
     {
       "station_uuid": "42c071a6-d235-4095-b02b-4d7d3833b8e9",
@@ -608,607 +539,652 @@
       "city": "Bad Schönborn",
       "fuel": "e10",
       "fuel_label": "E10",
-      "saving_eur_per_liter": 0.65
+      "saving_eur_per_liter": 0.66
+    },
+    {
+      "station_uuid": "42c071a6-d235-4095-b02b-4d7d3833b8e9",
+      "name": "Eberhardt, Heidelberger Straße, Mingolsheim",
+      "brand": "",
+      "city": "Bad Schönborn",
+      "fuel": "e5",
+      "fuel_label": "E5",
+      "saving_eur_per_liter": 0.66
+    },
+    {
+      "station_uuid": "f7d3898c-7111-47fb-b207-d5f016cee44e",
+      "name": "Tankstelle Framke",
+      "brand": "BFT",
+      "city": "Trossingen",
+      "fuel": "e10",
+      "fuel_label": "E10",
+      "saving_eur_per_liter": 0.64
+    },
+    {
+      "station_uuid": "f7d3898c-7111-47fb-b207-d5f016cee44e",
+      "name": "Tankstelle Framke",
+      "brand": "BFT",
+      "city": "Trossingen",
+      "fuel": "e5",
+      "fuel_label": "E5",
+      "saving_eur_per_liter": 0.64
+    },
+    {
+      "station_uuid": "434e0e33-ba58-47d1-8d2e-81e45cce5ff7",
+      "name": "Eberhardt, Werner-von-Siemens-Straße, Bruchsal",
+      "brand": "",
+      "city": "Bruchsal",
+      "fuel": "e10",
+      "fuel_label": "E10",
+      "saving_eur_per_liter": 0.61
+    },
+    {
+      "station_uuid": "d76bd6ea-b5f9-476c-a591-04e3c94dd263",
+      "name": "Tank-Frank",
+      "brand": "frei",
+      "city": "Hasselroth",
+      "fuel": "e10",
+      "fuel_label": "E10",
+      "saving_eur_per_liter": 0.61
     }
   ],
   "exceptions": [
     {
-      "station_uuid": "57a8a929-175c-4cbe-86f7-834646e33f0d",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.1,
+      "station_uuid": "c7f72e44-ee72-4885-b8ae-879448f834b6",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.17,
       "best_hour": 12
     },
     {
-      "station_uuid": "57a8a929-175c-4cbe-86f7-834646e33f0d",
-      "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.1,
+      "station_uuid": "f159f0df-f339-411d-9ff9-26901800929b",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.091,
       "best_hour": 12
     },
     {
-      "station_uuid": "57a8a929-175c-4cbe-86f7-834646e33f0d",
+      "station_uuid": "17a2706b-8365-438b-0ce0-0f923a13d177",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.09,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "22f042d9-baaa-4b09-b3a6-dd300aaeda7e",
       "fuel": "diesel",
       "raw_saving_eur_per_liter": -0.08,
       "best_hour": 12
     },
     {
-      "station_uuid": "0e89ae59-5b14-4a56-8335-921f77e2cb40",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.06,
+      "station_uuid": "c7f72e44-ee72-4885-b8ae-879448f834b6",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.07,
       "best_hour": 12
     },
     {
-      "station_uuid": "f8b3d44e-dddb-47a0-9eb7-b856e38ac4c5",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.06,
+      "station_uuid": "17a2706b-8365-438b-0ce0-0f923a13d177",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.07,
       "best_hour": 12
     },
     {
-      "station_uuid": "b6a3937b-bc37-43d4-b206-c31d6bb74300",
+      "station_uuid": "0adafd9b-4a4a-48bf-18e2-a03decf4c7ff",
       "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.06,
+      "raw_saving_eur_per_liter": -0.07,
       "best_hour": 12
     },
     {
-      "station_uuid": "458e54f6-0894-4e4b-a2ec-84d3ce0dd1a5",
+      "station_uuid": "c7f72e44-ee72-4885-b8ae-879448f834b6",
       "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.07,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "09d2bb9c-e5a6-4ecc-bfc2-e210dd59071e",
+      "fuel": "diesel",
       "raw_saving_eur_per_liter": -0.06,
       "best_hour": 12
     },
     {
-      "station_uuid": "00060015-0090-4444-8888-acdc00000090",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.06,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "458e54f6-0894-4e4b-a2ec-84d3ce0dd1a5",
+      "station_uuid": "0adafd9b-4a4a-48bf-18e2-a03decf4c7ff",
       "fuel": "e5",
       "raw_saving_eur_per_liter": -0.06,
       "best_hour": 12
     },
     {
-      "station_uuid": "00060015-0090-4444-8888-acdc00000090",
+      "station_uuid": "aff70c04-19dd-43cf-e38f-8b6720191159",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.06,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "0da4b3e1-ed6f-4bae-c71c-d3c9e0bf2470",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.05,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "48cb808b-e5e1-45ab-bf45-13bc3684f54f",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.05,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "f5c10c7a-e532-4a32-a49e-2dd6813c72ca",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.05,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "5978885a-ca1e-4849-ae23-d6ea50b60b25",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.05,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "0adafd9b-4a4a-48bf-18e2-a03decf4c7ff",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.05,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "586c057b-3b9b-43ed-ad24-ffaf17e0e823",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.05,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "f5c10c7a-e532-4a32-a49e-2dd6813c72ca",
       "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.06,
+      "raw_saving_eur_per_liter": -0.05,
       "best_hour": 12
     },
     {
-      "station_uuid": "795f7bdd-a1fe-42fd-8adb-31b72cd91472",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.06,
+      "station_uuid": "5978885a-ca1e-4849-ae23-d6ea50b60b25",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.05,
       "best_hour": 12
     },
     {
-      "station_uuid": "a640612d-9a3d-4e97-b88c-e51b9d45c405",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.06,
+      "station_uuid": "586c057b-3b9b-43ed-ad24-ffaf17e0e823",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.05,
       "best_hour": 12
     },
     {
-      "station_uuid": "91fa81b9-a074-49be-af17-06144288d558",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.06,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "137c96b3-120d-4274-8bdf-ea90d9f9a999",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.06,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "00060015-0090-4444-8888-acdc00000090",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.06,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "89f651e8-681a-476a-80e2-9e3c983c221d",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.06,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "6e884934-174a-4bf2-14db-00040ea9e376",
+      "station_uuid": "58b8fd02-9ebb-415e-9abc-56f8862c7f54",
       "fuel": "diesel",
       "raw_saving_eur_per_liter": -0.05,
       "best_hour": 12
     },
     {
-      "station_uuid": "a19a5477-304e-4a99-adc5-3b2282c11297",
+      "station_uuid": "3411e340-1e51-445b-c3cf-a8535c2063e1",
       "fuel": "diesel",
       "raw_saving_eur_per_liter": -0.05,
       "best_hour": 12
     },
     {
-      "station_uuid": "fb3d413e-0a65-4dae-8176-57548ce9e7c6",
+      "station_uuid": "f5c10c7a-e532-4a32-a49e-2dd6813c72ca",
       "fuel": "diesel",
       "raw_saving_eur_per_liter": -0.05,
       "best_hour": 12
     },
     {
-      "station_uuid": "404b23d9-3446-4b68-ab7e-3fdced82c872",
+      "station_uuid": "f159f0df-f339-411d-9ff9-26901800929b",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.041,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "0d59e4c9-b615-4032-cc07-c0914086f411",
       "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.05,
+      "raw_saving_eur_per_liter": -0.04,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "0470554e-2800-4910-ef7c-df509310befa",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.04,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "b06dc43d-b459-425f-b778-fccd3f6a07a9",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.04,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "327f97fb-d277-45e7-b382-c590874bcc6e",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.04,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "00061593-0001-4444-8888-acdc00000001",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.04,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "137aab0f-2473-44ac-8497-56cced0543a9",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.04,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "4297c3bd-c252-4e23-b09b-3d8ae2818e0c",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.04,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "3411e340-1e51-445b-c3cf-a8535c2063e1",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.04,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "327f97fb-d277-45e7-b382-c590874bcc6e",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.04,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "a1f34a18-4d20-4a28-0660-1e71b065a009",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.04,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "48cb808b-e5e1-45ab-bf45-13bc3684f54f",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.04,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "00061525-50d3-3bb7-eaef-e90f00061525",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.04,
       "best_hour": 12
     },
     {
       "station_uuid": "8a2b2e60-01eb-4354-aab3-cd1abcb851d7",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.05,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "76118081-d597-4dfc-9e88-77dfce2187f3",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.05,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "89f651e8-681a-476a-80e2-9e3c983c221d",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.05,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "084c2424-4397-4365-9987-d383a968959c",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.05,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "b6dc2cf3-b73a-467d-87dd-e6cc9e2da131",
       "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.05,
+      "raw_saving_eur_per_liter": -0.04,
       "best_hour": 12
     },
     {
-      "station_uuid": "76118081-d597-4dfc-9e88-77dfce2187f3",
+      "station_uuid": "cb427ef5-701a-41a8-afc5-8410303e00e5",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.04,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "ab277105-33b7-4f40-850a-45c6e35e54f8",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.04,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "00061593-0001-4444-8888-acdc00000001",
       "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.05,
+      "raw_saving_eur_per_liter": -0.04,
       "best_hour": 12
     },
     {
-      "station_uuid": "89f651e8-681a-476a-80e2-9e3c983c221d",
-      "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.05,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "084c2424-4397-4365-9987-d383a968959c",
-      "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.05,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "ba73c74d-3e21-4046-b418-15018b73c9bc",
+      "station_uuid": "00061593-0001-4444-8888-acdc00000001",
       "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.05,
+      "raw_saving_eur_per_liter": -0.03,
       "best_hour": 12
     },
     {
-      "station_uuid": "8fe167c3-8cf1-480f-b887-31f6d0840247",
+      "station_uuid": "aaf9eab8-a463-413e-aa7f-129cea8e4ee7",
       "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.05,
+      "raw_saving_eur_per_liter": -0.03,
       "best_hour": 12
     },
     {
-      "station_uuid": "64fdc93b-5f64-4c2a-b141-999ccf3e1b29",
+      "station_uuid": "24d01ad3-5244-4c23-b256-4fdf51805b31",
       "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.05,
+      "raw_saving_eur_per_liter": -0.03,
       "best_hour": 12
     },
     {
-      "station_uuid": "005056ba-7cb6-1ed2-bceb-69569de48d20",
+      "station_uuid": "f868ac52-e185-45ee-0c1d-2348bb1fa51f",
       "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.05,
+      "raw_saving_eur_per_liter": -0.03,
       "best_hour": 12
     },
     {
-      "station_uuid": "4f842ce0-5f5f-4a16-ab0d-d14559464e6e",
+      "station_uuid": "a94a0dea-fd18-4c57-9a00-5cb8344bd44f",
       "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.05,
+      "raw_saving_eur_per_liter": -0.03,
       "best_hour": 12
     },
     {
-      "station_uuid": "084c2424-4397-4365-9987-d383a968959c",
+      "station_uuid": "5b2948e1-58b4-41ba-b49a-eeacb4a1ab4d",
       "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.05,
+      "raw_saving_eur_per_liter": -0.03,
       "best_hour": 12
     },
     {
-      "station_uuid": "b6dc2cf3-b73a-467d-87dd-e6cc9e2da131",
+      "station_uuid": "3411e340-1e51-445b-c3cf-a8535c2063e1",
       "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.05,
+      "raw_saving_eur_per_liter": -0.03,
       "best_hour": 12
     },
     {
-      "station_uuid": "d3c50c69-d638-4b60-b7ad-e60eeba673bb",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.04,
+      "station_uuid": "b4a01f69-9943-42d1-acf0-f2f3a208e924",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.03,
       "best_hour": 12
     },
     {
-      "station_uuid": "5e76f40a-ee81-4037-b524-675828f916d0",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.04,
+      "station_uuid": "7e4dedcb-8109-4fda-a708-8bde7d1dfb40",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.03,
       "best_hour": 12
     },
     {
-      "station_uuid": "aff5de2e-2b01-433d-927d-f7a8e556f5e4",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.04,
+      "station_uuid": "40ad34c5-2c1e-48c6-8365-e81af9356b05",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.03,
       "best_hour": 12
     },
     {
-      "station_uuid": "71b1a9f7-e063-4ce3-9eb4-1b99af32a064",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.04,
+      "station_uuid": "0da4b3e1-ed6f-4bae-c71c-d3c9e0bf2470",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.03,
       "best_hour": 12
     },
     {
-      "station_uuid": "bb9bd943-cb32-44f1-941b-d0f0e4af4dd3",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.04,
+      "station_uuid": "22f042d9-baaa-4b09-b3a6-dd300aaeda7e",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.03,
       "best_hour": 12
     },
     {
-      "station_uuid": "0f245a3c-a9c5-4703-8103-3ed212e67c5b",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.04,
+      "station_uuid": "080c6f21-8be2-4cd2-0875-3efcb6b147c5",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.03,
       "best_hour": 12
     },
     {
-      "station_uuid": "6340f935-ec62-44c4-a0a8-a89badf908a4",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.04,
+      "station_uuid": "051a12a5-8c14-40dd-82dd-1ddf83f4c4ba",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.03,
       "best_hour": 12
     },
     {
-      "station_uuid": "cb061a66-e34e-405d-90ec-7bb399b27b78",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.04,
+      "station_uuid": "aaf9eab8-a463-413e-aa7f-129cea8e4ee7",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.03,
       "best_hour": 12
     },
     {
-      "station_uuid": "f25e4c7f-98a9-499c-acb7-125ac204583c",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.04,
+      "station_uuid": "a94a0dea-fd18-4c57-9a00-5cb8344bd44f",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.03,
       "best_hour": 12
     },
     {
-      "station_uuid": "3b4b0636-d4fe-0ddb-6cc4-c927ef55781b",
+      "station_uuid": "dbab9e35-7e49-484d-a8c9-4324eceee612",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "1d76a6b0-aed3-4b5e-dd33-ef1d36a49b22",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "13c07a51-9281-4bc5-9e9a-12d2535b50e9",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "57a8a929-175c-4cbe-86f7-834646e33f0d",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "00061525-50d3-3bb7-eaef-e90f00061525",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "b4a01f69-9943-42d1-acf0-f2f3a208e924",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "eb141558-2eed-4e30-8f10-656911cc7173",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "7e4dedcb-8109-4fda-a708-8bde7d1dfb40",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "40ad34c5-2c1e-48c6-8365-e81af9356b05",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "0da4b3e1-ed6f-4bae-c71c-d3c9e0bf2470",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "22f042d9-baaa-4b09-b3a6-dd300aaeda7e",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "080c6f21-8be2-4cd2-0875-3efcb6b147c5",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "051a12a5-8c14-40dd-82dd-1ddf83f4c4ba",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "aaf9eab8-a463-413e-aa7f-129cea8e4ee7",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "137aab0f-2473-44ac-8497-56cced0543a9",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "a94a0dea-fd18-4c57-9a00-5cb8344bd44f",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "dbab9e35-7e49-484d-a8c9-4324eceee612",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "1d76a6b0-aed3-4b5e-dd33-ef1d36a49b22",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "0bb66f29-648c-43de-0a3d-ff7275ac17af",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "628d8b6e-809e-40b9-4d49-6b370c589788",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "13c07a51-9281-4bc5-9e9a-12d2535b50e9",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "57a8a929-175c-4cbe-86f7-834646e33f0d",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "87d25bc1-2e51-4571-838a-00f43ad7fe15",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "3e9776d9-83aa-4544-b572-c25b894f7c85",
+      "fuel": "e5",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "00061270-533e-75a1-87f9-8a9f00061270",
       "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.04,
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "7e4dedcb-8109-4fda-a708-8bde7d1dfb40",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "40ad34c5-2c1e-48c6-8365-e81af9356b05",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "080c6f21-8be2-4cd2-0875-3efcb6b147c5",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "327f97fb-d277-45e7-b382-c590874bcc6e",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "1c74a570-a9ed-4963-b333-6061c09f6142",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "87d25bc1-2e51-4571-838a-00f43ad7fe15",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "eb141558-2eed-4e30-8f10-656911cc7173",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "0bb66f29-648c-43de-0a3d-ff7275ac17af",
+      "fuel": "e10",
+      "raw_saving_eur_per_liter": -0.03,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "ae2fde09-01f0-4dd2-af6d-3a0308c0a78d",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.02,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "67ce6e8c-ee54-497e-3375-af7f31affe36",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.02,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "eb9a6375-da22-4879-7f4e-9bdee32911e2",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.02,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "2b956b85-ac6a-47fb-947b-59d2464513bd",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.02,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "137aab0f-2473-44ac-8497-56cced0543a9",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.02,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "1e7dfc33-8b35-4fe2-997f-6526e9e718d4",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.02,
+      "best_hour": 12
+    },
+    {
+      "station_uuid": "e48c21b3-ef78-421b-8275-e92d40b3aa0b",
+      "fuel": "diesel",
+      "raw_saving_eur_per_liter": -0.02,
       "best_hour": 12
     },
     {
       "station_uuid": "00060613-0004-4444-8888-acdc00000004",
       "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.04,
+      "raw_saving_eur_per_liter": -0.02,
       "best_hour": 12
     },
     {
-      "station_uuid": "0e89ae59-5b14-4a56-8335-921f77e2cb40",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.04,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "bb9bd943-cb32-44f1-941b-d0f0e4af4dd3",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.04,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "a94a0dea-fd18-4c57-9a00-5cb8344bd44f",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.04,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "0e89ae59-5b14-4a56-8335-921f77e2cb40",
-      "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.04,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "bb9bd943-cb32-44f1-941b-d0f0e4af4dd3",
-      "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.04,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "eea9e4db-6261-4573-a9ef-daab5a107448",
-      "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.04,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "fb3d413e-0a65-4dae-8176-57548ce9e7c6",
-      "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.04,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "a94a0dea-fd18-4c57-9a00-5cb8344bd44f",
-      "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.04,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "2edb944d-7761-4068-a507-0ea79a86dfcf",
+      "station_uuid": "34803f1c-821f-477e-a6e0-4aaf2a1700c9",
       "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.04,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "6c5dab20-6993-4fb9-b6a0-681d3c987b13",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.04,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "1b46d07e-8343-4864-a1c7-5f062d92ebab",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.04,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "fb3d413e-0a65-4dae-8176-57548ce9e7c6",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.04,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "76118081-d597-4dfc-9e88-77dfce2187f3",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.04,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "452a58be-be31-463b-ab33-0fcaab308df9",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.03,
+      "raw_saving_eur_per_liter": -0.02,
       "best_hour": 12
     },
     {
       "station_uuid": "d6f70fe0-2778-4e8b-9395-e0f48dd22d06",
       "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "6c5dab20-6993-4fb9-b6a0-681d3c987b13",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "404b23d9-3446-4b68-ab7e-3fdced82c872",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "625ecf57-e929-4cee-9f38-48804e7d0ac5",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "94358ef3-af12-446b-b2d9-2b92825c7e0c",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "a0e6f697-50e1-4200-96c2-7e6260cfcdd1",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "5a4ffac7-160e-47bb-b394-02bc13f120d8",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "a640612d-9a3d-4e97-b88c-e51b9d45c405",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "452a58be-be31-463b-ab33-0fcaab308df9",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "f25e4c7f-98a9-499c-acb7-125ac204583c",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "333a6a46-695f-4f13-83a8-b1c2c57e6864",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "747cf8ae-2d0d-4825-9746-a47a6cdd9dbe",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "91fa81b9-a074-49be-af17-06144288d558",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "c7f72e44-ee72-4885-b8ae-879448f834b6",
-      "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "6c5dab20-6993-4fb9-b6a0-681d3c987b13",
-      "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "404b23d9-3446-4b68-ab7e-3fdced82c872",
-      "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "625ecf57-e929-4cee-9f38-48804e7d0ac5",
-      "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "94358ef3-af12-446b-b2d9-2b92825c7e0c",
-      "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "a0e6f697-50e1-4200-96c2-7e6260cfcdd1",
-      "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "5a4ffac7-160e-47bb-b394-02bc13f120d8",
-      "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "a640612d-9a3d-4e97-b88c-e51b9d45c405",
-      "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "452a58be-be31-463b-ab33-0fcaab308df9",
-      "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "f25e4c7f-98a9-499c-acb7-125ac204583c",
-      "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "333a6a46-695f-4f13-83a8-b1c2c57e6864",
-      "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "91fa81b9-a074-49be-af17-06144288d558",
-      "fuel": "e5",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "01ddc2f2-35ca-4a02-a47c-190ebabe558b",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "94358ef3-af12-446b-b2d9-2b92825c7e0c",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "333a6a46-695f-4f13-83a8-b1c2c57e6864",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "747cf8ae-2d0d-4825-9746-a47a6cdd9dbe",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "656bece3-9445-4931-bc44-8d673dd4f775",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.03,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "8751e5b9-a863-43e0-a36f-92447161b08e",
-      "fuel": "e10",
-      "raw_saving_eur_per_liter": -0.025,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "12ad0fdc-d414-4892-b2ff-f13e4801aae9",
-      "fuel": "diesel",
       "raw_saving_eur_per_liter": -0.02,
       "best_hour": 12
     },
     {
-      "station_uuid": "00061525-50d3-3bb7-eaef-e90f00061525",
+      "station_uuid": "0bb66f29-648c-43de-0a3d-ff7275ac17af",
       "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.02,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "333bfa4e-d9b1-4801-8ac8-a41a4983aee8",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.02,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "50b06e2c-9ef9-4d1b-a09d-a3b1da9758e0",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.02,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "d309954e-5cab-46d7-b2e0-af10be0fbc93",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.02,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "ea56ab3e-108c-413f-9b8b-4e9ff8e4caf2",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.02,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "625ecf57-e929-4cee-9f38-48804e7d0ac5",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.02,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "4a76f4c0-8ce8-4312-8763-265504c026c7",
-      "fuel": "diesel",
-      "raw_saving_eur_per_liter": -0.02,
-      "best_hour": 12
-    },
-    {
-      "station_uuid": "12ad0fdc-d414-4892-b2ff-f13e4801aae9",
-      "fuel": "e10",
       "raw_saving_eur_per_liter": -0.02,
       "best_hour": 12
     }
