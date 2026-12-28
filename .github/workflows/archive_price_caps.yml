@@ -1,0 +1,110 @@
+name: Archive fuel price caps
+
+on:
+  schedule:
+    - cron: "0 12 * * *"
+      timezone: Europe/Berlin
+  workflow_dispatch:  # Retry today after noon. Existing snapshots are immutable.
+
+permissions:
+  contents: write
+
+concurrency:
+  group: master-data-writer
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    if: github.event_name == 'schedule' || github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch the public response from 5 January 2027 at Berlin noon
+        id: fetch
+        shell: python
+        run: |
+          import json
+          import os
+          import subprocess
+          from datetime import date, datetime
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+
+          berlin = ZoneInfo("Europe/Berlin")
+          first_day = date(2027, 1, 5)
+          now = datetime.now(berlin)
+          if now.date() < first_day or now.hour < 12:
+              print("Outside the archive window. No request or commit.")
+              raise SystemExit(0)
+
+          path = Path(os.environ["RUNNER_TEMP"]) / "price-caps.json"
+          result = subprocess.check_output([
+              "curl", "--fail", "--silent", "--show-error", "--max-time", "25",
+              "--retry", "3", "--retry-delay", "5", "--max-filesize", "4096",
+              "--header", "Accept: application/json", "--header", "Cache-Control: no-cache",
+              "--output", str(path), "--write-out", "%{http_code} %{content_type}",
+              "https://live-eu.woladen.de/v1/fuel/price-caps",
+          ], text=True)
+          retrieved = datetime.now(berlin)
+          if retrieved.date() != now.date() or result.split(";")[0].strip() != "200 application/json":
+              raise SystemExit("Expected a same-day HTTP 200 JSON response.")
+
+          # Archive the exact response, including days with no confirmed ceiling.
+          # Never publish trial data, extra fields or values outside their effective period.
+          def unique_object(pairs):
+              obj = dict(pairs)
+              if len(obj) != len(pairs):
+                  raise ValueError("Duplicate JSON fields.")
+              return obj
+
+          data = json.loads(path.read_bytes(), object_pairs_hook=unique_object)
+          if data != {"status": "unavailable"}:
+              keys = {"status", "source", "published_on", "valid_from", "valid_until", "standard", "motorway"}
+              if (not isinstance(data, dict) or set(data) != keys or data["status"] != "active"
+                      or data["source"] != "1070746357198643200"):
+                  raise SystemExit("Unexpected price-cap response.")
+              published = date.fromisoformat(data["published_on"])
+              start = datetime.fromisoformat(data["valid_from"])
+              end = datetime.fromisoformat(data["valid_until"])
+              if not (first_day <= published < start.astimezone(berlin).date() and start <= retrieved < end):
+                  raise SystemExit("Unconfirmed, future or expired publication.")
+              for kind in ("standard", "motorway"):
+                  table = data[kind]
+                  if (not isinstance(table, dict) or set(table) != {"e5", "e10", "diesel"}
+                          or any(type(c) is not int or not 50 <= c <= 500 for c in table.values())):
+                      raise SystemExit("Invalid price-cap amounts.")
+
+          print(f"Retrieved {data['status']} at {retrieved.isoformat()}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print(f"day={retrieved.date()}", file=out)
+
+      - name: Check out only the archive directory
+        if: steps.fetch.outputs.day != ''
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 1
+          sparse-checkout: /data/price-caps/
+          sparse-checkout-cone-mode: false
+
+      - name: Commit the first snapshot of the day
+        if: steps.fetch.outputs.day != ''
+        env:
+          DAY: ${{ steps.fetch.outputs.day }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          file="data/price-caps/$DAY.json"
+          if git cat-file -e "HEAD:$file" 2>/dev/null; then
+            echo "Keeping existing $file"
+            exit 0
+          fi
+          mkdir -p data/price-caps
+          cp "$RUNNER_TEMP/price-caps.json" "$file"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$file"
+          git commit -m "Archive fuel price caps for $DAY (Europe/Berlin)" -- "$file"
+          git fetch --no-tags origin "$GITHUB_REF_NAME"
+          git rebase FETCH_HEAD
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
