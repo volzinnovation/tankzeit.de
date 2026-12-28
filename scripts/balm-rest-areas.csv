@@ -1,0 +1,429 @@
+road,name,lat,lon
+A5,Baden Baden West,48.81046,8.18284
+A5,Deutscher Rasthof Weil Am Rhein,47.59763,7.60367
+A8,Pforzheim Nord,48.90854,8.77261
+A81,Ob der Tauber,49.62665,9.72752
+A8,Hochfelln Süd,47.82795,12.59108
+A31,Hochmoor (TR Hochmoor Ost),51.89103,7.02117
+A4,Werratal,51.00655,10.18107
+A30,Bad Bentheim/Gildehaus,52.31351,7.04492
+A3,Urbacher Wald,50.54845,7.5849
+A9,Nürnberg-Feucht Ost,49.35553,11.20398
+A2,Auetal Nord,52.22295,9.22033
+A31,Brooksbach (TR Hochmoor West),51.89861,7.02328
+A38,Eichsfeld Nord,51.40441,10.4164
+A3,Steigerwald Nord,49.73193,10.72792
+A9,Greding Ost,49.04071,11.35507
+A3,Landsberg a. d. Warthe,50.52169,7.69416
+A10,Am Fichtenplan Süd,52.31628,13.49612
+A5,Taunusblick,50.15437,8.60088
+A9,Nürnberg-Feucht West,49.35857,11.20233
+A2,Lipperland Nord,52.0737,8.66766
+A5,Bruchsal Ost,49.16236,8.57103
+A2,Zweidorfer Holz Nord,52.34021,10.35735
+A3,Ohligser Heide West,51.15721,6.9621
+A4,Frechen Nord,50.92941,6.77278
+A61,Moseltal Ost,50.31662,7.49838
+A5,Mahlberg Ost,48.30863,7.79097
+A1,Grundbergsee Nord,53.09081,9.17619
+A3,Steigerwald Süd,49.73104,10.72718
+A93,Inntal Ost,47.61099,12.20136
+A4,Eichelborn Nord,50.95002,11.19303
+A4,Eichelborn Süd,50.9483,11.1968
+A81,Im Hegau Ost,47.86386,8.78611
+A9,Fürholzen West,48.33688,11.60873
+A28,Stuhr,53.02047,8.68817
+A115,Grunewald,52.43417,13.19146
+A24,Schaalsee Süd,53.51101,10.85355
+A20,Fuchsberg Süd,53.90917,11.75951
+A20,Fuchsberg Nord,53.91059,11.75611
+A2,Schafstrift Nord,52.26246,9.31405
+A61,Hunsrück Ost,49.96464,7.76743
+A20,Schönberger Land Süd,53.81485,10.88031
+A20,Lindholz,54.05407,12.62948
+A61,Brohltal West,50.44061,7.22413
+A6,Am Hockenheimring Ost,49.31649,8.57574
+A10,Am Fichtenplan Nord,52.31769,13.49566
+A9,Greding West,49.04509,11.33869
+A93 ,Waldnaabtal Ost,49.83665,12.17202
+A6,Kammersteiner Land Nord,49.30792,10.96783
+A6,Kammersteiner Land Süd,49.30629,10.9698
+A39,Salzgitterhüttenblick Süd,52.19002,10.3988
+A3,Jura Ost,49.27104,11.60237
+A9,Köschinger Forst Ost,48.83559,11.4711
+A93 ,Waldnaabtal West,49.83969,12.1734
+A46,Vierwinden Nord,51.12942,6.60342
+A40,Niederdorf Süd,51.38348,6.21695
+A5,Gräfenhausen West,49.94598,8.60953
+A46,Vierwinden Süd,51.12552,6.6013
+A7,Rhön Ost,50.26569,9.88262
+A5,Gräfenhausen Ost,49.94681,8.61079
+A5,Alsbach,49.74644,8.59181
+A3,Montabaur Ost,50.44779,7.85048
+A7,Riedener Wald Ost,49.94296,10.01629
+A39,Salzgitterhüttenblick Nord,52.19075,10.39715
+A1,Im Mersch,51.77368,7.64096
+A2,Lipperland Süd,52.01535,8.63267
+A14,Muldental Süd,51.26095,12.70671
+A13,Freienhufener Eck Ost,51.55931,13.92095
+A7,Riedener Wald West,49.94696,10.02161
+A8,Hofoldinger Forst Süd,47.99827,11.67541
+A8,Pippinger Flur Süd,48.17019,11.44864
+A45,Katzenfurt Süd,50.62102,8.36383
+A7,Hüttener Berge West,54.36355,9.67124
+A4,Hörselgau,50.91284,10.58733
+A12,Biegener Hellen Nord,52.32125,14.38538
+A5,Wetterau Ost,50.35712,8.69542
+A61,Mosel West,50.26688,7.51024
+A61,Hunsrück West,49.96376,7.76606
+A4,Dresdner Tor Nord,51.06283,13.57504
+A4,Auerswalder Blick Süd,50.89375,12.94576
+A5,Wetterau West,50.35648,8.6933
+A7,Uttrichshausen West,50.41826,9.73481
+A280,Bunderneuland,53.17803,7.21913
+A4,Teufelstal Süd,50.87613,11.80896
+A2,Buckautal Nord,52.25128,12.30661
+A2,Buckautal Süd,52.2514,12.30994
+A11,Buckowsee West,52.88347,13.70302
+A81,Ob der Tauber Ost,49.62178,9.73133
+A99,Vaterstetten Ost,48.12338,11.75975
+A7,Ohrenbach Ost,49.4841,10.21512
+A6,Frankenhöhe Nord,49.24272,10.35456
+A7,Rhön West,50.2651,9.88136
+A5,Reinhardshain Nord,50.62341,8.8948
+A7,Göttingen West,51.49361,9.87654
+A1,Dammer Berge West,52.541,8.11193
+A8,Gruibingen,48.60605,9.63292
+A81,Neckarburg West,48.20549,8.62132
+A99,Vaterstetten West,48.12412,11.75785
+A3,Würzburg Süd,49.75217,9.96308
+A7,Ohrenbach West,49.48576,10.20961
+A9,Frankenwald Ost,50.40476,11.77406
+A67,Pfungstadt West,49.81342,8.57829
+A67,Pfungstadt Ost,49.81177,8.57938
+A3,Bad Camberg West,50.2994,8.23559
+A1,Münsterland West,51.94606,7.54838
+A61,Mosel Ost,50.26703,7.51211
+A620,Saarlouis Nord,49.29995,6.74926
+A21,Schackendorf West,53.95934,10.26164
+A4,Dresdner Tor Süd,51.06146,13.56875
+A14,Muldental Nord,51.26199,12.70728
+A9,Hermsdorfer Kreuz West,50.87557,11.84619
+A81,Neckarburg Ost,48.20647,8.62678
+A3,Limburg Ost,50.39547,8.07754
+A44,Am Biggenkopf Nord,51.4995,8.98575
+A44,Am Biggenkopf Süd,51.49815,8.98545
+A66,Weilbach Süd,50.0574,8.4517
+A20,Schönberger Land Nord,53.81571,10.87646
+A1,Remscheid West,51.15885,7.22801
+A59,Schloß Röttgen West,50.89817,7.08298
+A6,Waldmohr,49.37253,7.37388
+A11,Buckowsee Ost,52.88262,13.70267
+A10,Wolfslake Ost,52.68504,13.00954
+A6,Kraichgau Süd,49.24218,8.88128
+A81,Im Hegau West,47.86184,8.78523
+A3,Donautal Ost,48.58815,13.36619
+A3,Weiskirchen Nord,50.05636,8.90771
+A45,Dollenberg Ost,50.68858,8.29511
+A7,Wülferode West,52.33877,9.86462
+A3,Hünxe West,51.63551,6.74538
+A40,Ruhrschnellweg Nord,51.47589,7.15326
+A57,Geismühle West,51.31172,6.63269
+A4,Oberlausitz Süd,51.19855,14.33054
+A24,Walsleben-West,52.95037,12.66005
+A5,Schauinsland West,48.04944,7.81061
+A7,Ellwanger Berge Ost,48.98497,10.19573
+A7,Ellwanger Berge West,48.98305,10.19396
+A7,Lonetal Ost,48.58436,10.17849
+A7,Lonetal West,48.58379,10.17608
+A3,Würzburg Nord,49.75463,9.961
+A3,Medenbach West,50.09472,8.35197
+A7,Harburger Berge West,53.42385,9.96442
+A2,Gütersloh Süd,51.86516,8.36896
+A44,Hellweg Süd,51.59417,8.48832
+A45,Kaltenborn,51.28865,7.57309
+A46,Sternenberg Nord,51.29643,7.21289
+A61,Brohltal Ost,50.4407,7.22584
+A6,Homburg-Saar,49.34734,7.31234
+A10,Seeberg Ost,52.54386,13.69236
+A10,Seeberg West,52.54241,13.68985
+A10,Michendorf Nord,52.3033,13.01973
+A9,Fläming West,52.13208,12.7506
+A9,Fläming Ost,52.13328,12.75405
+A13,Am Kahlberg West,52.20787,13.60773
+A13,Am Kahlberg Ost,52.20953,13.60884
+A13,Rüblingsheide West,51.88815,13.83934
+A24,Linumer Bruch Nord,52.75508,12.85415
+A24,Linumer Bruch Süd,52.75426,12.85153
+A10,Wolfslake West,52.66654,13.00439
+A115,Avus,52.50165,13.27797
+A12,Biegener Hellen Süd,52.32032,14.38785
+A5,Bruchsal West,49.16204,8.56788
+A5,Bühl Ost,48.75614,8.13404
+A6,Kraichgau Nord,49.24403,8.88067
+A3,Donautal West,48.58941,13.36595
+A8,Holzkirchen-Nord,47.89299,11.7303
+A9,Köschinger Forst West,48.83784,11.46917
+A3,Bayerischer Wald Süd,48.93146,12.70611
+A71,Mellrichstädter Höhe West,50.42383,10.35197
+A3,Aurach Nord,49.58092,10.92943
+A3,Haidt Süd,49.7797,10.24648
+A3,Aurach Süd,49.58209,10.9273
+A9,Frankenwald West,50.40611,11.77315
+A8,Leipheim Süd,48.43839,10.21377
+A8,Irschenberg,47.82966,11.90648
+A7,Allgäuer Tor West,47.84904,10.2814
+A7,Allgäuer Tor Ost,47.8483,10.28252
+A93,Pentling,48.96043,12.09342
+A95,Höhenrain Ost,47.92784,11.40324
+A7,Hasselberg Ost,51.03609,9.48876
+A67,Lorsch West,49.64409,8.55167
+A44,Bühleck Süd,51.3817,9.23794
+A5,Berfa Nord,50.76008,9.35947
+A5,Reinhardshain Süd,50.62313,8.89681
+A5,Limes West,50.52059,8.75518
+A5,Limes Ost,50.52084,8.75728
+A7,Kirchheim Ost,50.83124,9.57683
+A3,Bad Camberg Ost,50.30173,8.23614
+A7,Harburger Berge Ost,53.42449,9.96481
+A24,Stolpe Süd,53.36685,11.72909
+A2,Lappwald Nord,52.22088,11.05532
+A2,Lehrter See Süd,52.38704,9.99903
+A2,Lehrter See Nord,52.38912,9.99231
+A2,Garbsen Nord,52.42173,9.55325
+A7,Göttingen Ost,51.48904,9.87704
+A7,Hildesheimer Börde Ost,52.12822,10.04939
+A7,Hildesheimer Börde West,52.12645,10.05168
+A7,Allertal Ost,52.69513,9.6878
+A7,Allertal West,52.69528,9.68593
+A7,Vorm Wietzenbruch West,52.96141,9.89482
+A7,Lüneburger Heide Ost,53.11025,9.98532
+A7,Lüneburger Heide West,53.11161,9.9822
+A7,Hasselhöhe West,53.33127,10.04269
+A7,Seevetal Ost,53.3476,10.039
+A1,Ostetal Nord,53.29994,9.53295
+A1,Aarbachkate Süd,53.3652,9.73752
+A27,Goldbach Nord,52.99983,9.1818
+A27,Goldbach Süd,52.99946,9.17967
+A28,Hasbruch Süd,53.05479,8.50139
+A28,Hasbruch Nord,53.05572,8.50125
+A29,Huntetal Ost,53.04136,8.22065
+A29,Huntetal West,53.04544,8.22076
+A31,Ems-Vechte Ost,52.52856,7.19942
+A31,Ems-Vechte West,52.52815,7.19712
+A1,Lichtendorf Nord,51.46807,7.59474
+A1,Lichtendorf Süd,51.46803,7.59661
+A1,Remscheid Ost,51.15745,7.22794
+A2,Gütersloh Nord,51.86636,8.37093
+A2,Obergassel,51.92842,8.53127
+A3,Ohligser Heide Ost,51.15804,6.9634
+A3,Siegburg Ost,50.80943,7.21957
+A4,Aggertal Süd,50.95128,7.32059
+A4,Aggertal Nord,50.95207,7.31862
+A44,Am Haarstrang Süd,51.53256,7.86268
+A44,Soester Börde Süd,51.548,8.13457
+A45,Rölveder Mühle,51.2882,7.56837
+A45,Siegerland West,50.88097,7.93538
+A46,Sternenberg Süd,51.29587,7.21438
+A52,Cloerbruch Nord,51.23667,6.51293
+A61,Bedburger Land West,51.00429,6.52147
+A61,Bedburger Land Ost,51.00562,6.52059
+A1,Ehrenberg,51.26523,7.24472
+A1,Eifel West,50.06849,6.88113
+A1,Hochwald West,49.69003,6.89769
+A1,Hochwald Ost,49.6911,6.89822
+A3,Fernthal,50.59905,7.43382
+A3,Heiligenroth,50.45461,7.8733
+A6,Pfalz,49.52738,8.07093
+A61,Wonnegau West,49.64589,8.29102
+A61,Wonnegau Ost,49.64695,8.29234
+A65,Pfälzer Weinstraße Ost,49.26978,8.15344
+A65,Pfälzer Weinstraße West,49.27037,8.15249
+A3,Epgert,50.58156,7.47862
+A60,Heidenfahrt Nord,50.00249,8.10901
+A1,Eifel Ost,50.07007,6.87994
+A3,Sessenhausen,50.52313,7.67466
+A7,Hüttener Berge Ost,54.36503,9.67195
+A21,Schackendorf Ost,53.95983,10.26193
+A1,Trave West,53.81898,10.48037
+A24,Gudow Süd,53.52185,10.79965
+A1,Neustädter Bucht West,54.07008,10.75579
+A1,Neustädter Bucht Ost,54.06923,10.75675
+A1,Buddikate Ost,53.69367,10.32323
+A4,Oberlausitz Nord,51.19978,14.3301
+A4,Rabensteiner Wald,50.82203,12.76565
+A9,Köckern West,51.60675,12.18276
+A38,Rohnetal Nord,51.43567,11.42754
+A9,Aral Autohof Zorbau,51.1778,12.00919
+A4,Altenburger Land Nord,50.86068,12.30859
+A38,Eichsfeld Süd,51.40331,10.41565
+A4,Teufelstal Nord,50.87697,11.80864
+A10,Michendorf Süd,52.30195,13.01704
+A7,Illertal Ost,48.12418,10.11175
+A7,Illertal West,48.12601,10.11001
+A81,Schönbuch Ost,48.61639,8.90753
+A81,Schönbuch West,48.61463,8.90401
+A3,Haidt Nord,49.78075,10.24569
+A6,Oberpfälzer Alb Nord,49.42426,11.69226
+A71,Mellrichstädter Höhe Ost,50.42151,10.34903
+A95,Höhenrain West,47.92687,11.40192
+A1,Eichengrund,51.77431,7.63932
+A1,Kucksiepen,51.26563,7.24838
+A2,Rhynern Süd,51.63093,7.87432
+A2,Niedergassel,51.92847,8.53
+A3,Hösel Ost,51.32491,6.89225
+A3,Königsforst West,50.89798,7.15272
+A30,Brockbachtal Süd,52.2604,7.84791
+A43,Hohe Mark Ost,51.77114,7.17691
+A44,Soester Börde Nord,51.54819,8.13224
+A59,Schloß Röttgen Ost,50.89819,7.08511
+A61,Peppenhoven West,50.64328,6.94237
+A3,Nentershausen,50.42244,7.92819
+A6,Goldene Bremm Nord,49.20875,6.96556
+A1,Buddikate West,53.69246,10.32097
+A14,Hansens Holz Nord,51.09064,13.23672
+A9,Köckern Ost,51.60847,12.18689
+A5,Hardtwald West,49.3495,8.63059
+A5,Hardtwald Ost,49.35083,8.63188
+A8,Sindelfinger Wald,48.74127,9.03469
+A81,Wunnenstein Ost,49.04514,9.26503
+A3,Bayerischer Wald Nord,48.9324,12.70637
+A19,Recknitz Niederung Ost,53.84134,12.29029
+A19,Recknitz Niederung West,53.83993,12.2879
+A1,Dammer Berge Ost,52.53802,8.11517
+A1,Hollenstedt Nord,53.36662,9.73676
+A1,Münsterland Ost,51.94053,7.55081
+A2,Bottrop Süd,51.54016,6.88439
+A3,Hünxe Ost,51.63649,6.74671
+A3,Siegburg West,50.80652,7.22058
+A61,Peppenhoven Ost,50.64431,6.94216
+A57,Kalbecker Forst Ost,51.65311,6.19783
+A57,Kalbecker Forst West,51.65211,6.19961
+A71,Leubinger Fürstenhügel,51.18966,11.16388
+A24,Walsleben-Ost,52.95238,12.66046
+A24,Prignitz West,53.11546,12.46703
+A6,Am Hockenheimring West,49.32071,8.56871
+A5,Mahlberg West,48.30936,7.78995
+A81,Wunnenstein West,49.04457,9.26294
+A9,Fränkische Schweiz-Pegnitz Ost,49.74922,11.51304
+A9,Fränkische Schweiz-Pegnitz West,49.74759,11.51163
+A8,Edenbergen Süd,48.41931,10.80867
+A66,Weilbach Nord,50.05723,8.44964
+A30,Brockbachtal Nord,52.26145,7.84725
+A30,Grönegau Nord,52.19726,8.3861
+A40,TR Beverbach,51.49419,7.34038
+A57,Nievenheim West,51.12282,6.79664
+A30,Brockbachtal Nord,52.26145,7.84725
+A48,Elztal Nord,50.26636,7.2251
+A3,Weiskirchen Süd,50.05499,8.90862
+A48,Elztal Süd,50.26607,7.22675
+A48,Grenzau,50.43883,7.64683
+A38,Rohnetal Süd,51.43255,11.4224
+A4,Altenburger Land Süd,50.85741,12.31287
+A24,Prignitz Ost,53.11507,12.46895
+A20,Demminer Land,53.85529,13.3342
+A2,Helmstedt Süd,52.23292,11.02446
+A7,Harz West,51.92703,10.14067
+A4,Frechen Süd,50.92833,6.77812
+A4,Aachener Land Nord,50.81803,6.21472
+A6,Goldene Bremm Süd,49.20797,6.96699
+A13,Freienhufener Eck West,51.56866,13.92825
+A5,Renchtal West,48.56239,7.95607
+A96,Lechwiesen Nord,48.05963,10.84746
+A3,Spessart Nord,49.89713,9.3952
+A6,Frankenhöhe Süd,49.24155,10.35456
+A93,Inntal West,47.61247,12.20084
+A3,Medenbach Ost,50.09734,8.35244
+A7,Harz Ost,51.92764,10.14407
+A1,Wildeshausen Süd,52.91423,8.42571
+A1,Wildeshausen Nord,52.91493,8.42477
+A2,Rhynern Nord,51.63228,7.8755
+A2,Vellern,51.79128,8.0732
+A57,Geismühle Ost,51.31128,6.63424
+A14,Plötzetal West,51.65668,11.81734
+A5,Bad Bellingen,47.73937,7.55174
+A6,Oberpfälzer Alb Süd,49.42383,11.68646
+A45,Langen Bergheim Ost,50.24944,8.99525
+A45,Langen Bergheim West,50.24956,8.99329
+A43,Hohe Mark West,51.77188,7.17509
+A7,Ellund West,54.80423,9.32792
+A7,Holmmoor West,53.71631,9.93809
+A5,Renchtal Ost,48.56294,7.95766
+A1,Ostetal Süd,53.29969,9.53496
+A30,Grönegau Süd,53.04136,8.22065
+A3,Knauheide,51.89844,6.16442
+A24,Gudow Nord,53.51836,10.81564
+A14,Plötzetal Ost,51.6569,11.82107
+A5,Breisgau,47.96976,7.72149
+A1,Tecklenburger Land West,52.23186,7.87688
+A44,Am Haarstrang Nord,51.5331,7.86334
+A71,Thüringer Wald Süd,50.72522,10.84646
+A67,Büttelborn Süd,49.89309,8.54411
+A7,Wülferode Ost,52.33333,9.86487
+A72,Vogtland Nord,50.46596,12.18537
+A8,Aichen,48.52131,9.80781
+A1,Tecklenburger Land Ost,52.23454,7.8826
+A1,Ville West,50.85825,6.80495
+A45,Sauerland West,51.22233,7.66773
+A7,Brokenlande,54.01363,9.93237
+A8,Augsburg Ost,48.4122,10.91077
+A45,Siegerland Ost,50.87666,7.94819
+A72,Vogtland Süd,50.43413,12.13066
+A9,Fürholzen Ost,48.33521,11.61094
+A1,Ville Ost,50.85691,6.80585
+A6,Hohenlohe Nord,49.20782,9.64054
+A8,Denkendorf,48.69395,9.30164
+A8,Hochfelln Nord,47.82859,12.58844
+A7,Hasselberg West,51.03617,9.48708
+A3,Königsforst Ost,50.89928,7.15194
+A81,Jagsttal Ost,49.32307,9.41647
+A67,Lorsch Ost,49.6441,8.55422
+A61,Dannstadt West,49.41112,8.34009
+A2,Börde Süd,52.18413,11.45205
+A71,Thüringer Wald Nord,50.72707,10.8431
+A3,Spessart Süd,49.89533,9.39449
+A2,Garbsen Süd,52.42169,9.56588
+A6,Hohenlohe Süd,49.20455,9.63865
+A81,Jagsttal West,49.32435,9.41182
+A7,Uttrichshausen Ost,50.41982,9.73699
+A7,Aalbek,54.09151,9.92995
+A1,Lennhof West,51.41145,7.49929
+A52,Cloerbruch Süd,51.23776,6.51134
+A9,Osterfeld West,51.10549,11.95418
+A61,Dannstadt Ost,49.41102,8.34141
+A5,Rimberg West,50.79315,9.4742
+A4,Aachener Land Süd,50.817,6.21553
+A24,Stolpe Nord,53.36839,11.72778
+A4,Auerswalder Blick Nord,50.89372,12.94217
+A2,Resser Mark Nord,51.57076,7.1002
+A1,Grundbergsee Süd,53.0895,9.17888
+A9,Hirschberg Ost,50.42676,11.7947
+A9,Hermsdorfer Kreuz Ost,50.87455,11.84882
+A96,Lechwiesen Süd,48.0579,10.84707
+A9,Osterfeld Ost,51.10691,11.95739
+A2,Marienborn,52.21579,11.08144
+A2,Auetal Süd,52.2253,9.23104
+A5,Bergstraße,49.69121,8.60359
+A2,Börde Nord,52.18624,11.45153
+A8,Holzkirchen-Süd,47.90654,11.71789
+A57,Nievenheim Ost,51.12436,6.7969
+A2,Zweidorfer Holz Süd,52.33945,10.35813
+A44,Ruraue West,50.93064,6.33856
+A44,Ruraue Ost,50.93139,6.33972
+A7,Holmmoor Ost,53.71787,9.93931
+A45,Sauerland Ost,51.22283,7.66978
+A7,Großenmoor Ost,50.71406,9.66034
+A3,Jura West,49.27303,11.59977
+A8,Samerberg-Süd,47.80217,12.17567
+A44,Bühleck Nord,51.38194,9.24919
+A7,Großenmoor West,50.71228,9.66178
+A8,Samerberg-Nord,47.80289,12.17746
+A8,Burgauer See Nord,48.41312,10.42776
+A2,Auetal Nord,52.2576,9.30679
+A1,Zeven,53.23102,9.34324
+A7,Kassel Ost,51.26728,9.52073
+A1,HH-Stillhorn Ost,53.4838,10.02664
+A1,HH-Stillhorn West,53.4847,10.0254
+A111,Stolper Heide Ost,52.64159,13.24421
+A111,Stolper Heide West,52.64159,13.24421
+A13,Berstetal Ost,51.91149,13.79594

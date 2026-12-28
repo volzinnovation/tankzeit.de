@@ -19,7 +19,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta
       name="description"
-      content="Die einfache Tankregel: Tanke zwischen 11:00 und 11:59 Uhr. Tankzeit prüft das Preisfenster jede Nacht für deutsche Tankstellen."
+      content="Wann war Tanken gestern am günstigsten? Vergleiche die Stundenpreise für Diesel, E10 und E5 an deiner Tankstelle."
     />
     <meta
       name="google-site-verification"
@@ -33,15 +33,15 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="de_DE" />
     <meta property="og:site_name" content="tankzeit.de" />
-    <meta property="og:title" content="Tankzeit | Tanke zwischen 11 und 11:59" />
+    <meta property="og:title" content="Tankzeit | Die günstigsten Tankzeiten gestern" />
     <meta
       property="og:description"
-      content="Eine klare Tankregel, jede Nacht mit deutschen Tankstellenpreisen geprüft."
+      content="Vergleiche stündliche Durchschnittspreise vom Vortag für Diesel, E10 und E5."
     />
     <meta property="og:url" content="https://tankzeit.de/" />
     <meta property="og:image" content="https://tankzeit.de/img/social-card-v2.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <title>Tankzeit: Tanke zwischen 11:00 und 11:59 Uhr</title>
+    <title>Tankzeit | Gestern am günstigsten</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -49,179 +49,107 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css?v=20260725-simple-v1" />
-    <link rel="stylesheet" href="simple.css?v=20260729-simple-v4" />
+    <link rel="stylesheet" href="price-caps.css" />
+    <link rel="stylesheet" href="simple.css?v=20261228-hourly" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebSite",
         "url": "https://tankzeit.de/",
         "name": "tankzeit.de",
-        "description": "Die einfache Tankregel: Tanke zwischen 11:00 und 11:59 Uhr. Jede Nacht mit deutschen Tankstellenpreisen geprüft.",
+        "description": "Tankzeit vergleicht die Stundenmittelwerte des gestrigen Tages je Tankstelle und Kraftstoff.",
         "inLanguage": "de-DE"
       }
     </script>
   </head>
-  <body class="simple-page">
+  <body class="simple-page" data-view="home">
     <main class="app">
       <header class="simple-header">
         <a class="simple-brand" href="index.html" aria-label="Tankzeit Startseite">
-          <span class="simple-brand-mark" aria-hidden="true">11</span>
+          <span class="simple-brand-mark" aria-hidden="true"></span>
           tankzeit.de
         </a>
-        <a class="simple-header-link" href="info.html#methode">Wie wir sparen</a>
+        <nav>
+          <a href="favoriten.html">Favoriten</a>
+          <a href="management.html">Statistik</a>
+          <a href="info.html#methode">Methode</a>
+        </nav>
       </header>
 
-      <section class="simple-hero" aria-labelledby="simple-title">
-        <div>
-          <p class="simple-eyebrow">Die Tankregel seit April</p>
-          <h1 id="simple-title">
-            Tanke zwischen <span>11:00 und 11:59 Uhr.</span>
-          </h1>
-          <p class="simple-hero-copy">
-            Unabhängig von Tankstelle und Kraftstoff ist das die verlässlich
-            günstigste Stunde des täglichen Preiszyklus. Wir prüfen die Regel
-            jede Nacht neu.
-          </p>
-          <p class="simple-now" id="simple-now">Nächstes Tankfenster wird berechnet</p>
+      <section class="simple-hero" aria-labelledby="profile-title">
+        <div class="profile-heading">
+          <p>Deutschland · <time id="profile-date"></time></p>
+          <div class="simple-fuels" role="group" aria-label="Kraftstoff">
+            <button type="button" data-fuel="diesel">Diesel</button>
+            <button type="button" data-fuel="e10">E10</button>
+            <button type="button" data-fuel="e5">E5</button>
+          </div>
         </div>
-        <div class="simple-clock" aria-hidden="true">
-          <svg
-            class="simple-clock-window"
-            viewBox="0 0 100 100"
-            focusable="false"
-          >
-            <path d="M50 50 L25 6.699 A50 50 0 0 1 50 0 Z"></path>
-          </svg>
-          <span class="simple-clock-label simple-clock-label--12">12</span>
-          <span class="simple-clock-label simple-clock-label--11">11</span>
-          <span class="simple-clock-label simple-clock-label--6">6</span>
-          <span class="simple-clock-center"></span>
+        <div class="profile-body">
+          <div aria-live="polite">
+            <h1 id="profile-title">Gestern am günstigsten</h1>
+            <strong id="profile-best"></strong>
+            <span id="profile-price"></span>
+            <p id="profile-message">Stundenpreise werden geladen …</p>
+          </div>
+          <div id="hourly-view" hidden>
+            <div class="profile-axis">
+              <span>Stundenmittel</span><strong id="hourly-value"></strong>
+            </div>
+            <div class="profile-chart">
+              <span id="high-price"></span>
+              <span id="low-price"></span>
+              <div id="hourly-prices" role="group" aria-label="Durchschnittspreise je Stunde"></div>
+            </div>
+            <div class="profile-axis hours" aria-hidden="true">
+              <span>00</span><span>06</span><span>12</span><span>18</span><span>24 Uhr</span>
+            </div>
+          </div>
         </div>
       </section>
+      <section class="station-finder" aria-labelledby="finder-title">
+        <h2 id="finder-title">Deine Tankstelle</h2>
+        <form id="station-search" role="search">
+          <input type="search" id="station-query" placeholder="Ort, PLZ, Straße oder Name"
+            aria-label="Tankstelle suchen" required minlength="2" />
+          <button type="submit">Suchen</button>
+        </form>
+        <p id="search-message" role="status"></p>
+        <ul id="station-matches"></ul>
+        <a id="live-stations" href="e10.html?fuel=diesel">Livepreise in deiner Nähe vergleichen →</a>
+      </section>
 
-      <section class="simple-section" aria-labelledby="savings-title">
-        <div class="simple-section-heading">
-          <h2 id="savings-title">Was du sparen kannst</h2>
-          <p>
-            Verglichen wird der Preis um 12 Uhr am Vortag mit dem Preis ab
-            11 Uhr am Folgetag – über alle aktuellen Tankstellen.
-          </p>
+      <section id="price-cap-summary" aria-labelledby="price-cap-title" hidden>
+        <div>
+          <h2 id="price-cap-title">Gesetzliche Höchstpreise</h2>
+          <p id="price-cap-since"></p>
+          <p>Abweichende Landesregeln gehen vor.</p>
+          <a href="info.html#hoechstpreise">Quelle und Geltung · MTS-K</a>
         </div>
-        <div
-          class="simple-analysis-fuels"
-          role="group"
-          aria-label="Auswertung nach Kraftstoff"
-        >
-          <span>Auswertung</span>
-          <button
-            class="simple-analysis-fuel is-active"
-            type="button"
-            data-analysis-fuel="diesel"
-            aria-pressed="true"
-          >Diesel</button>
-          <button
-            class="simple-analysis-fuel"
-            type="button"
-            data-analysis-fuel="e10"
-            aria-pressed="false"
-          >E10</button>
-          <button
-            class="simple-analysis-fuel"
-            type="button"
-            data-analysis-fuel="e5"
-            aria-pressed="false"
-          >E5</button>
-        </div>
-        <div class="simple-evidence">
-          <div class="simple-savings">
-            <span class="simple-average-label">
-              Typischer Vorteil ·
-              <span id="simple-metric-scope">Diesel</span>
-              <sup>1</sup>
-            </span>
-            <div class="simple-average">
-              <strong id="simple-median-value">–</strong>
-              <span>Cent / Liter</span>
-            </div>
-            <div class="simple-range" aria-label="Beobachtete Ersparnisspanne">
-              <div class="simple-range-track">
-                <span class="simple-range-fill"></span>
-                <span
-                  class="simple-average-marker"
-                  id="simple-median-marker"
-                  title="Median"
-                  hidden
-                ></span>
-              </div>
-              <div class="simple-range-labels">
-                <span>
-                  <strong id="simple-min-value">–</strong>
-                  ganztägig gleich, z. B. Trigema
-                </span>
-                <span>
-                  <strong id="simple-max-value">–</strong>
-                  höchster beobachteter Vorteil
-                </span>
-              </div>
-            </div>
-          </div>
-          <aside class="simple-proof">
-            <div>
-              <strong id="simple-confirmation-rate">–</strong>
-              <p id="simple-confirmation-copy">
-                Aktuelle Auswertung wird geladen …
-              </p>
-            </div>
-            <p class="simple-proof-meta" id="simple-audit-meta" role="status">
-              Nachtanalyse wird geladen …
-            </p>
-          </aside>
-        </div>
-        <div class="simple-histogram-card" aria-labelledby="histogram-title">
-          <div class="simple-histogram-heading">
-            <div>
-              <p class="simple-eyebrow">Verteilung</p>
-              <h3 id="histogram-title">So oft kommt welche Ersparnis vor</h3>
-            </div>
-            <p>
-              Jede Säule zeigt, wie viele
-              <span id="simple-histogram-unit">Tankstellen</span>
-              in einer
-              5-Cent-Spanne liegen.<sup>2</sup>
-            </p>
-          </div>
-          <div
-            class="simple-histogram"
-            id="simple-histogram"
-            role="img"
-            aria-label="Histogramm der Ersparnis je Tankstelle"
-          >
-            <span class="simple-histogram-empty">Verteilung wird geladen …</span>
-          </div>
-          <div class="simple-histogram-axis">
-            <span id="simple-histogram-min">–</span>
-            <span>Vorteil gegenüber Vortag 12 Uhr</span>
-            <span id="simple-histogram-max">–</span>
-          </div>
-        </div>
-        <ol class="simple-stat-notes" id="simple-stat-notes">
-          <li>Median und Verteilungsdetails werden geladen.</li>
-        </ol>
-        <p class="simple-method">
-          Ersparnisse werden nie negativ dargestellt. Profile mit konstantem
-          Tagespreis zählen als 0 Cent; Ausreißer und unvollständige Daten
-          bleiben im Audit sichtbar, aber fließen nicht als vermeintliche
-          Ersparnis ein.
-        </p>
+        <table>
+          <thead>
+            <tr><th scope="col">Kraftstoff</th><th scope="col">Regulär</th><th scope="col">Autobahn</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Super E5</th><td data-cap="standard.e5"></td><td data-cap="motorway.e5"></td></tr>
+            <tr><th scope="row">Super E10</th><td data-cap="standard.e10"></td><td data-cap="motorway.e10"></td></tr>
+            <tr><th scope="row">Diesel B7</th><td data-cap="standard.diesel"></td><td data-cap="motorway.diesel"></td></tr>
+          </tbody>
+        </table>
+        <a href="https://www.markttransparenzstelle.de/">Amtliche Höchstpreise prüfen →</a>
       </section>
 
       <footer class="simple-legal">
-        <a href="https://tankzeit.de/info.html">Impressum</a>
+        <a href="info.html#methode">So berechnen wir die Tankzeiten</a>
+        <a href="privacy.html">Datenschutz</a>
+        <a href="imprint.html">Impressum</a>
       </footer>
     </main>
-
-    <script src="web-config.js?v=20260725-simple-v1"></script>
-    <script src="app-install-promo.js?v=20260729-app-promo-v14"></script>
-    <script src="simple-app.js?v=20261001-simple-v3"></script>
+    <script src="web-config.js?v=20261228-hourly"></script>
+    <script src="app-stats.js?v=20261228-hourly"></script>
+    <script src="station-catalog.js"></script>
+    <script src="price-caps.js"></script>
+    <script src="simple-app.js?v=20261228-hourly"></script>
+    <script src="app-install-promo.js?v=20261228-hourly"></script>
   </body>
 </html>

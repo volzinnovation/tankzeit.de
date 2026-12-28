@@ -89,9 +89,9 @@
     promo.setAttribute("aria-label", "Tankzeit als App");
     promo.innerHTML = promoMarkup();
 
-    const simpleHero = container.querySelector(".simple-hero");
-    if (simpleHero?.querySelector(".simple-clock")) {
-      simpleHero.insertAdjacentElement("afterend", promo);
+    const footer = container.querySelector(".simple-legal");
+    if (footer) {
+      footer.insertAdjacentElement("beforebegin", promo);
     } else {
       container.prepend(promo);
     }

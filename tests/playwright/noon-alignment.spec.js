@@ -1,18 +1,11 @@
 const fs = require("fs");
 const path = require("path");
 const http = require("http");
+const { execFileSync } = require("child_process");
 const { test, expect } = require("@playwright/test");
 
 const {
-  managementDate,
-  managementFixture,
-  managementPath,
-  nearbyStationsResponse,
-  noonCsvByPath,
-  stationId,
-  stationHistoryCsv,
-  stationIdPath,
-  stationStatsFixture,
+  marketFixture, nearbyStationsResponse, stationId, stationIdPath, stationStatsFixture,
 } = require("./fixtures/noonAlignmentFixtures");
 
 const repoRoot = path.resolve(__dirname, "..", "..");
@@ -62,96 +55,123 @@ test.afterAll(async () => {
   });
 });
 
-test("index.html renders the single-purpose per-fuel audit", async ({
-  page,
-}) => {
-  await routeCommonResponses(page);
-
-  await page.goto(`${baseUrl}/index.html`);
-  await expect(page.locator(".simple-hero + section")).toHaveAttribute(
-    "id",
-    "app-install-promo",
-  );
-  await expect(
-    page.getByRole("heading", {
-      level: 2,
-      name: "Tankzeit für jede Tankstelle genau",
-    }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "Tankzeit im App Store öffnen" }),
-  ).toHaveAttribute(
-    "href",
-    "https://apps.apple.com/de/app/tankzeit/id6759522835",
-  );
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Tanke zwischen 11:00 und 11:59 Uhr.",
-  );
-  await expect(page.locator(".simple-clock-window path")).toHaveAttribute(
-    "d",
-    "M50 50 L25 6.699 A50 50 0 0 1 50 0 Z",
-  );
-  await expect(page.locator("#simple-median-value")).toHaveText("19");
-  await expect(page.locator("#simple-max-value")).toHaveText("46 ct");
-  await expect(page.locator("#simple-confirmation-copy")).toContainText(
-    "bestätigen 11:00 als günstigsten Zeitraum.",
-  );
-  expect(await page.locator(".simple-histogram-bar").count()).toBeGreaterThan(0);
-  await expect(page.locator(".simple-histogram-bar.is-median")).toHaveAttribute(
-    "data-median-label",
-    "Median 19 ct/L",
-  );
-  await page.locator('[data-analysis-fuel="e10"]').click();
-  await expect(page.locator("#simple-median-value")).toHaveText("21");
-  await expect(page.locator("#simple-max-value")).toHaveText("47 ct");
-  await expect(page.locator(".simple-histogram-bar.is-median")).toHaveAttribute(
-    "data-median-label",
-    "Median 21 ct/L",
-  );
-  await page.locator('[data-analysis-fuel="e5"]').click();
-  await expect(page.locator("#simple-max-value")).toHaveText("75 ct");
-  await expect(
-    page.getByRole("button", { name: "Standort verwenden" }),
-  ).toHaveCount(0);
-  await expect(page.locator("#stationen, .nav-bar, .simple-footer")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Wie wir sparen" }))
-    .toHaveAttribute("href", "info.html#methode");
-  await expect(page.getByRole("link", { name: "Impressum", exact: true }))
-    .toHaveAttribute("href", "https://tankzeit.de/info.html");
-
-  await page.goto(`${baseUrl}/info.html`);
-  await expect(page.locator(".nav-bar")).toHaveCount(0);
+test.beforeEach(async ({ page }) => {
+  await page.route("**/*", (route) =>
+    route.request().url().startsWith(baseUrl) ? route.continue() : route.abort());
+  await page.route("**/data/simple/latest.json", (route) => route.fulfill({ json: marketFixture() }));
+  await page.route("**/data/stations.json", (route) => route.fulfill({ json: [{
+    uuid: stationId, name: "Stadtpark", city: "Berlin", post_code: "10115", latitude: 52.52, longitude: 13.405,
+  }] }));
+  for (const fuel of ["e10", "e5", "diesel"]) {
+    await page.route(`**/data2/${stationIdPath}/${fuel}.json`, (route) =>
+      route.fulfill({ json: stationStatsFixture(fuel) }));
+  }
 });
 
-test("e10.html shows E10 tankzeit ending exactly at noon", async ({ page }) => {
-  await routeFixtureResponses(page);
+async function simulateDay(page) {
+  await page.clock.install({ time: new Date("2027-01-06T14:30:00+01:00") });
+}
 
-  await page.goto(`${baseUrl}/e10.html`);
-  await page.evaluate(() => {
-    handleLocation({ coords: { latitude: 52.52, longitude: 13.405 } });
-  });
+test("legacy station pages suppress old noon recommendations", async ({ page }) => {
+  await page.goto(`${baseUrl}/station/00060002-cb47-4444-8888-acdc00000001.html`);
+  await expect(page.locator(".station-chip-row")).toBeHidden();
+  await expect(page.locator(".station-fuel-card p").first()).toBeHidden();
+  await expect(page.locator(".station-fuel-card a").first()).toBeVisible();
+});
 
-  await expect(page.locator(`#${stationId}-minimum`)).toHaveText(
-    expectedTankzeitText(stationStatsFixture),
+test("generated station advice expires at Berlin midnight", async ({ page }) => {
+  const station = {
+    uuid: stationId, name: "Test", city: "Berlin", latitude: 52.52, longitude: 13.405,
+  };
+  const profiles = Object.fromEntries(
+    ["diesel", "e10", "e5"].map((fuel) => [fuel, stationStatsFixture(fuel)]),
   );
-  await expect(page.locator(`#${stationId}-profile`)).toContainText("2.050");
+  const html = execFileSync("python3", ["-c", `
+import json, sys
+from scripts import build_site
+data = json.load(sys.stdin)
+build_site.load_station_stats = lambda _: data["profiles"]
+print(build_site.build_station_page(data["station"], {})[1])
+`], { cwd: repoRoot, input: JSON.stringify({ station, profiles }), encoding: "utf8" });
+  await page.route("**/station/synthetic-test.html", (route) =>
+    route.fulfill({ contentType: "text/html", body: html }));
+  await simulateDay(page);
+  await page.goto(`${baseUrl}/station/synthetic-test.html`);
+  await expect(page.locator(".station-fuel-card [data-profile-day]").first()).toBeVisible();
+  await expect(page.locator(".station-fuel-card [data-profile-missing]").first()).toBeHidden();
+  await page.clock.setFixedTime(new Date("2027-01-07T00:01:00+01:00"));
+  await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
+  await expect(page.locator(".station-fuel-card [data-profile-day]").first()).toBeHidden();
+  await expect(page.locator(".station-chip-row")).toBeHidden();
+  await expect(page.locator(".station-fuel-card [data-profile-missing]").first()).toBeVisible();
+});
+
+test("home compares yesterday by fuel and opens a station's own profile", async ({ page }) => {
+  await simulateDay(page);
+  await page.goto(baseUrl);
+  await expect(page.locator("#profile-best")).toHaveText("20–21 Uhr");
+  await expect(page.getByRole("link", { name: "Tankzeit im App Store öffnen" }))
+    .toHaveAttribute("href", "https://apps.apple.com/de/app/tankzeit/id6759522835");
+  await expect(page.locator("#hourly-prices button")).toHaveCount(24);
+  await page.locator('[data-fuel="e10"]').click();
+  await expect(page.locator("#profile-best")).toHaveText("18–19 Uhr");
+  await page.getByRole("searchbox").fill("10115");
+  await page.getByRole("button", { name: "Suchen" }).click();
+  await expect(page.locator("#station-matches")).toContainText("18–19 Uhr");
+  await page.locator("#station-matches a").click();
+  await expect(page.locator("#station-name")).toHaveText("Stadtpark");
+  await expect(page.locator("#profile-price")).toHaveText("1,779 €/l");
+  await page.locator('[data-fuel="e5"]').click();
+  await expect(page.locator("#profile-best")).toHaveText("6–7 Uhr");
+  await page.locator('[data-hour="14"]').click();
+  await expect(page.locator("#hourly-value")).toContainText("14–15 Uhr");
+  await page.clock.fastForward(10 * 3600000);
+  await expect(page.locator("#profile-best")).toBeEmpty();
+  await expect(page.locator("#hourly-view")).toBeHidden();
+});
+
+test("dated statistics use only the selected date and cohort", async ({ page }) => {
+  await simulateDay(page);
+  await page.route("**/data/simple/2027-01-04.json", (route) => route.fulfill({ json: marketFixture("2027-01-04") }));
+  await page.goto(baseUrl + "/management.html");
+  await expect(page.locator("#profile-date")).toHaveText("5. Januar 2027");
+  await page.locator("#prev-day").click();
+  await expect(page.locator("#profile-date")).toHaveText("4. Januar 2027");
+  await expect(page.locator("#profile-best")).toHaveText("20–21 Uhr");
+  await page.locator("#prev-day").click();
+  await expect(page.locator("#profile-message")).toContainText("keine vollständigen Stundenpreise");
+  await expect(page.locator("#profile-best")).toBeEmpty();
+});
+
+test("home handles an unavailable feed and a fallback mirror", async ({ page }) => {
+  await simulateDay(page);
+  await page.route(baseUrl + "/data/simple/latest.json", (route) => route.abort());
+  await page.goto(baseUrl);
+  await expect(page.locator("#profile-best")).toHaveText("20–21 Uhr");
+  await page.route("**/data/simple/latest.json", (route) => route.fulfill({ json: { besthours: [11] } }));
+  await page.reload();
+  await expect(page.locator("#profile-message")).toContainText("keine vollständigen Stundenpreise");
+  await expect(page.locator("#profile-best")).toBeEmpty();
+});
+
+test("e10.html shows the station's lowest hourly average and time", async ({ page }) => {
+  await simulateDay(page);
+  await routeFixtureResponses(page);
+  await page.goto(`${baseUrl}/e10.html`);
+  await page.evaluate(() => handleLocation({ coords: { latitude: 52.52, longitude: 13.405 } }));
+  await expect(page.locator(`#${stationId}-minimum`)).toHaveText("18–19 Uhr");
+  await expect(page.locator(`#${stationId}-profile`)).toHaveText("1,779 €/l");
   await expect(page.locator("thead th")).toHaveText([
-    "",
-    "Name",
-    "Tankzeit",
-    "Preis €/l",
-    "Preisverlauf",
-    "Entfernung",
+    "", "Name", "Gestern am günstigsten", "Preis €/l", "Günstigstes Stundenmittel", "Entfernung",
   ]);
   await expect(page.locator(`#${stationId} td`).nth(1).locator("a")).toHaveAttribute(
-    "href",
-    `station/${stationId}.html`,
+    "href", `station/${stationId}.html`,
   );
   await expect(page.locator(`#${stationId} td`).nth(5)).toHaveText("1.2 km");
 });
 
 test("price.html renders query-controlled station labels as text", async ({ page }) => {
-  await routeCommonResponses(page);
+  await page.route("**/data/brent.json", (route) => route.fulfill({ json: { brent_eur_per_crude_liter: 0.41 } }));
   const payload = '<img src=x onerror="window.__xss_price=1">';
 
   await page.goto(
@@ -183,6 +203,7 @@ test("e10.html rejects malformed live station fields before rendering", async ({
 test("favoriten.html hides live prices when the live price endpoint is unavailable", async ({
   page,
 }) => {
+  await simulateDay(page);
   await routeFavoriteFailureResponses(page);
   await page.addInitScript(({ favoriteId }) => {
     localStorage.setItem("ids", JSON.stringify([favoriteId]));
@@ -191,7 +212,7 @@ test("favoriten.html hides live prices when the live price endpoint is unavailab
       JSON.stringify([
         {
           id: favoriteId,
-          name: "Noon Test Station",
+          name: "Stadtpark",
           lat: 52.52,
           lng: 13.405,
         },
@@ -206,75 +227,8 @@ test("favoriten.html hides live prices when the live price endpoint is unavailab
   );
   await expect(page.locator(`#${stationId}-e10`)).toHaveText("Livepreis nicht verfügbar");
   await expect(page.locator(`#${stationId}-diesel`)).toHaveText("Livepreis nicht verfügbar");
-  await expect(page.locator(`#${stationId}-profile`)).toContainText("2.050");
-});
-
-test("chart.html renders the noon-cycle profile from prior noon to current noon", async ({
-  page,
-}) => {
-  await routeFixtureResponses(page);
-
-  await page.goto(
-    `${baseUrl}/chart.html?view=profile&id=${stationId}&fuel=e10&name=Noon%20Test%20Station`,
-  );
-  await expect(page.locator("#chart-title")).toContainText("Noon Test Station");
-  await expect(page.locator("#chart-sub")).toContainText(
-    "Zyklus 12:00 Vortag → 12:00 Tag",
-  );
-
-  const chartState = await page.evaluate(() => {
-    const chart = window.Chart.getChart(document.getElementById("chart"));
-    return {
-      stepped: chart.data.datasets[0].stepped,
-      firstLabel: chart.data.labels[0],
-      midnightLabel: chart.data.labels[12],
-      midnight: chart.data.datasets[0].data[12],
-      nextMorning: chart.data.datasets[0].data[18],
-    };
-  });
-  expect(chartState.stepped).toBe("before");
-  expect(chartState.firstLabel).toBe("12:00");
-  expect(chartState.midnightLabel).toBe("00:00");
-  expect(chartState.midnight).toBe(-0.05);
-  expect(chartState.nextMorning).toBe(-0.05);
-});
-
-test("management.html renders the noon-cycle with midnight in the middle", async ({ page }) => {
-  await routeFixtureResponses(page);
-
-  const managementResponse = page.waitForResponse((response) => {
-    const responseUrl = new URL(response.url());
-    return (
-      response.request().method() === "GET" &&
-      responseUrl.pathname.endsWith(managementPath) &&
-      response.ok()
-    );
-  });
-
-  await page.goto(`${baseUrl}/management.html?date=${managementDate}`);
-  await managementResponse;
-  await expect(page.locator("#date-picker")).toHaveValue(managementDate);
-  await waitForManagementChart(page, "Diesel");
-
-  await clickManagementHour(page, 0);
-  await expect(page.locator("#status")).toContainText("DIESEL Zyklus 12:00:");
-  await expect(page.locator("#status")).toContainText("auf Vortag 12:00-Niveau");
-  await expect(page.locator("#status")).toContainText("Zeitraum 12:00 Vortag → 12:00 Tag");
-
-  await clickManagementHour(page, 12);
-  await expect(page.locator("#status")).toContainText("DIESEL Zyklus 00:00:");
-  await expect(page.locator("#status")).toContainText("5.0 ct/l günstiger");
-  await expect(page.locator("#status")).toContainText("Zeitraum 12:00 Vortag → 12:00 Tag");
-
-  await clickManagementHour(page, 23);
-  await expect(page.locator("#status")).toContainText("DIESEL Zyklus 11:00:");
-  await expect(page.locator("#status")).toContainText("5.0 ct/l günstiger");
-
-  await page.getByRole("tab", { name: "E10" }).click();
-  await waitForManagementChart(page, "E10");
-  await clickManagementHour(page, 12);
-  await expect(page.locator("#status")).toContainText("E10 Zyklus 00:00:");
-  await expect(page.locator("#status")).toContainText("5.0 ct/l günstiger");
+  await expect(page.locator(`#${stationId}-time-e10`)).toHaveText("E10 · 18–19 Uhr");
+  await expect(page.locator(`#${stationId}-time-diesel`)).toHaveText("Diesel · 20–21 Uhr");
 });
 
 async function routeFixtureResponses(page) {
@@ -288,58 +242,9 @@ async function routeFixtureResponses(page) {
       body: JSON.stringify(nearbyStationsResponse),
     });
   });
-  await page.route(`**/data2/${stationIdPath}/diesel.json`, (route) => {
-    route.fulfill(jsonResponse(stationStatsFixture));
-  });
-  await page.route(`**/data2/${stationIdPath}/e10.json`, (route) => {
-    route.fulfill(jsonResponse(stationStatsFixture));
-  });
-  await page.route(`**/data2/${stationIdPath}/e5.json`, (route) => {
-    route.fulfill(jsonResponse(stationStatsFixture));
-  });
-  await page.route(`**/data2/${stationIdPath}/**/history.csv`, (route) => {
-    route.fulfill(csvResponse(stationHistoryCsv));
-  });
-  await page.route("**/data2/**/management_boxplots.json", (route) => {
-    const request = route.request();
-    const requestUrl = new URL(request.url());
-    if (!requestUrl.pathname.endsWith(managementPath)) {
-      route.fulfill({
-        status: 404,
-        body: "",
-      });
-      return;
-    }
-    if (request.method() === "HEAD") {
-      route.fulfill({
-        status: 200,
-        body: "",
-      });
-      return;
-    }
-    route.fulfill(jsonResponse(managementFixture));
-  });
-  await page.route("**/data2/**/noon.csv", (route) => {
-    const requestUrl = new URL(route.request().url());
-    const dataPathStart = requestUrl.pathname.indexOf("/data2/");
-    const dataPath =
-      dataPathStart >= 0
-        ? requestUrl.pathname.slice(dataPathStart)
-        : requestUrl.pathname;
-    const body = noonCsvByPath[dataPath];
-    if (!body) {
-      route.fulfill({
-        status: 404,
-        body: "",
-      });
-      return;
-    }
-    route.fulfill(csvResponse(body));
-  });
 }
 
 async function routeFavoriteFailureResponses(page) {
-  await routeCommonResponses(page);
   await page.route("https://creativecommons.tankerkoenig.de/json/prices.php**", (route) => {
     route.fulfill({
       status: 200,
@@ -354,7 +259,6 @@ async function routeFavoriteFailureResponses(page) {
 }
 
 async function routeMalformedStationResponse(page) {
-  await routeCommonResponses(page);
   await page.route("https://creativecommons.tankerkoenig.de/json/list.php**", (route) => {
     const safeStation = nearbyStationsResponse.stations[0];
     route.fulfill({
@@ -377,117 +281,6 @@ async function routeMalformedStationResponse(page) {
         ],
       }),
     });
-  });
-}
-
-async function routeCommonResponses(page) {
-  await page.route("https://fonts.googleapis.com/**", (route) => route.abort());
-  await page.route("https://fonts.gstatic.com/**", (route) => route.abort());
-  await page.route("https://cdnjs.cloudflare.com/**", (route) => route.abort());
-  await page.route(`**/data2/${stationIdPath}/diesel.json`, (route) => {
-    route.fulfill(jsonResponse(stationStatsFixture));
-  });
-  await page.route(`**/data2/${stationIdPath}/e10.json`, (route) => {
-    route.fulfill(jsonResponse(stationStatsFixture));
-  });
-  await page.route(`**/data2/${stationIdPath}/e5.json`, (route) => {
-    route.fulfill(jsonResponse(stationStatsFixture));
-  });
-  await page.route(`**/data2/${stationIdPath}/**/history.csv`, (route) => {
-    route.fulfill(csvResponse(stationHistoryCsv));
-  });
-}
-
-function jsonResponse(payload) {
-  return {
-    status: 200,
-    contentType: "application/json; charset=utf-8",
-    body: JSON.stringify(payload),
-  };
-}
-
-function csvResponse(body) {
-  return {
-    status: 200,
-    contentType: "text/csv; charset=utf-8",
-    body,
-  };
-}
-
-function expectedTankzeitText(stats) {
-  const summary = stats && stats.summary;
-  if (summary && (summary.min_time_text || summary.min_duration_text)) {
-    if (summary.min_time_text && summary.min_duration_text) {
-      return `${summary.min_time_text} Uhr · ${summary.min_duration_text}`;
-    }
-    if (summary.min_time_text) {
-      return `${summary.min_time_text} Uhr`;
-    }
-    return summary.min_duration_text;
-  }
-
-  const hourlyRows = (stats && stats.hourly) || [];
-  const minimum = Math.min(...hourlyRows.map((row) => Number(row.price)));
-  const hours = hourlyRows
-    .filter((row) => Number(row.price) === minimum)
-    .map((row) => Number(row.hour))
-    .sort((left, right) => left - right);
-
-  const ranges = [];
-  let start = hours[0];
-  let end = hours[0];
-
-  for (const hour of hours.slice(1)) {
-    if (hour === end + 1) {
-      end = hour;
-      continue;
-    }
-    ranges.push([start, end]);
-    start = hour;
-    end = hour;
-  }
-  ranges.push([start, end]);
-
-  return ranges
-    .map(([rangeStart, rangeEnd]) => `${rangeStart} - ${rangeEnd + 1}h`)
-    .join(", ");
-}
-
-async function clickManagementHour(page, hour) {
-  await page.locator("#plot").evaluate((element, hourIndex) => {
-    const rect = element.getBoundingClientRect();
-    if (!rect.width || !rect.height) {
-      throw new Error("Management plot canvas is not visible.");
-    }
-
-    const plotLeft = 72;
-    const plotRight = 18;
-    const plotWidth = rect.width - plotLeft - plotRight;
-    const bucketCount = 25;
-    const clientX =
-      rect.left + plotLeft + ((hourIndex + 0.5) * plotWidth) / bucketCount;
-    const clientY = rect.top + 32;
-
-    element.dispatchEvent(
-      new MouseEvent("click", {
-        bubbles: true,
-        cancelable: true,
-        clientX,
-        clientY,
-      }),
-    );
-  }, hour);
-}
-
-async function waitForManagementChart(page, fuelLabel) {
-  await expect(page.locator("#title")).toHaveText(
-    `Preisänderung zur 12:00-Referenz · ${fuelLabel}`,
-  );
-  await page.waitForFunction(() => {
-    const canvas = document.getElementById("plot");
-    if (!canvas) return false;
-    const rect = canvas.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0;
   });
 }
 
@@ -525,3 +318,83 @@ function serveStaticAsset(request, response) {
 
   fs.createReadStream(filePath).pipe(response);
 }
+
+const capsUrl = "https://live-eu.woladen.de/v1/fuel/price-caps";
+const cap = {
+  status: "active", source: "1070746357198643200", published_on: "2027-01-05",
+  valid_from: "2027-01-06T12:00:00+01:00", valid_until: "2027-01-07T12:00:00+01:00",
+  standard: { e5: 187, e10: 181, diesel: 177 }, motorway: { e5: 222, e10: 216, diesel: 212 },
+};
+
+test("landing page ignores prelaunch, marked test and expired caps", async ({ page }) => {
+  await page.route("**/data/simple/**", (route) => route.abort());
+  let requests = 0;
+  let response = { ...cap, test: true };
+  await page.route(capsUrl, (route) => {
+    requests++;
+    return route.fulfill({ json: response });
+  });
+  await page.clock.install({ time: new Date("2027-01-06T11:58:00+01:00") });
+  await page.goto(baseUrl);
+  const summary = page.locator("#price-cap-summary");
+  await expect(summary).toBeHidden();
+  expect(requests).toBe(0);
+  await page.clock.fastForward(120000);
+  await expect.poll(() => requests).toBe(1);
+  await expect(summary).toBeHidden();
+  response = cap;
+  await page.clock.fastForward(240000);
+  await expect(summary).toBeVisible();
+  await expect(summary).toContainText("6. Januar 2027, 12 Uhr");
+  await expect(summary.locator("td")).toHaveText([
+    "1,87 €/l", "2,22 €/l", "1,81 €/l", "2,16 €/l", "1,77 €/l", "2,12 €/l",
+  ]);
+  await page.clock.fastForward(24 * 60 * 60 * 1000);
+  await expect(summary).toBeHidden();
+});
+
+test("nearby prices warn on an overage and remove the warning after five minutes", async ({ page }) => {
+  await routeFixtureResponses(page);
+  await page.clock.install({ time: new Date("2027-01-06T14:30:00+01:00") });
+  await page.route(capsUrl, (route) => route.fulfill({ json: cap }));
+  let registries = 0;
+  await page.route("**/data/price-cap-stations.json", (route) => {
+    registries++;
+    return route.fulfill({ json: { version: 1, standard: [stationId], motorway: [] } });
+  });
+  await page.goto(baseUrl + "/e10.html");
+  await page.evaluate(() => handleLocation({ coords: { latitude: 52.52, longitude: 13.405 } }));
+  const row = page.locator("#stations tr").first();
+  await expect(row).toHaveCSS("background-color", "rgb(254, 226, 226)");
+  await expect(row).toContainText("Höchstpreis 1,81 €/l");
+  await expect(row).toContainText("4,0 ct/l darüber");
+  await page.clock.fastForward(301000);
+  await expect(page.locator(".price-cap-comparison, .price-cap-exceeded")).toHaveCount(0);
+  await page.getByRole("button", { name: "Livepreise aktualisieren" }).click();
+  await expect(row).toContainText("4,0 ct/l darüber");
+  expect(registries).toBe(1);
+});
+
+test("favorites use motorway limits and never compare a price fetched before noon to the new cap", async ({ page }) => {
+  await page.clock.install({ time: new Date("2027-01-07T11:59:00+01:00") });
+  await page.addInitScript((id) => {
+    localStorage.setItem("ids", JSON.stringify([id]));
+    localStorage.setItem("fav", JSON.stringify([{ id, name: "Test-Raststätte" }]));
+  }, stationId);
+  let response = cap;
+  await page.route(capsUrl, (route) => route.fulfill({ json: response }));
+  await page.route("**/data/price-cap-stations.json", (route) =>
+    route.fulfill({ json: { version: 1, standard: [], motorway: [stationId] } }));
+  await page.route("https://creativecommons.tankerkoenig.de/json/prices.php**", (route) =>
+    route.fulfill({ json: { ok: true, prices: { [stationId]: { status: "open", e10: 2.16, diesel: 2.099 } } } }));
+  await page.goto(baseUrl + "/favoriten.html");
+  await expect(page.locator("#favorites")).toContainText("Am Limit");
+  await expect(page.locator("#favorites")).toContainText("2,1 ct/l darunter");
+  await expect(page.locator(".price-cap-exceeded")).toHaveCount(0);
+  response = { ...cap, published_on: "2027-01-06", valid_from: cap.valid_until,
+    valid_until: "2027-01-08T12:00:00+01:00" };
+  const received = page.waitForResponse(capsUrl);
+  await page.clock.fastForward(61000);
+  await received;
+  await expect(page.locator(".price-cap-comparison")).toHaveCount(0);
+});

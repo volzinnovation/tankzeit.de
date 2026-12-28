@@ -25,6 +25,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css?v=20260409-app-promo-v18" />
+    <link rel="stylesheet" href="price-caps.css" />
   </head>
   <body>
     <main class="app">
@@ -44,18 +45,21 @@
               <th>Name</th>
               <th id="e10-price-heading">E10 €/l</th>
               <th id="diesel-price-heading">Diesel €/l</th>
-              <th>E10 Mittag / Senkungen</th>
-              <th>Tankzeit</th>
+              <th>Gestern am günstigsten</th>
               <th></th>
             </tr>
           </thead>
           <tbody id="favorites">
             <tr>
-              <td colspan="6">Favoriten werden geladen...</td>
+              <td colspan="5">Favoriten werden geladen...</td>
             </tr>
           </tbody>
         </table>
       </section>
+      <div id="price-cap-refresh" hidden>
+        <a href="info.html#hoechstpreise">Höchstpreise der MTS-K</a>
+        <button type="button" class="btn">Livepreise aktualisieren</button>
+      </div>
     </main>
 
     <nav class="nav-bar" aria-label="Hauptnavigation">
@@ -66,7 +70,7 @@
           <path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18" />
           <path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.5a2.5 2.5 0 0 0-.73-1.77L18 5" />
         </svg>
-        <span>Diesel</span>
+        <span>Tankzeit</span>
       </a>
       <a href="e10.html" class="nav-item e10">
         <svg viewBox="0 0 24 24">
@@ -74,7 +78,7 @@
             d="M12 22s8-4 8-10c0-4.42-3.58-8-8-8s-8 3.58-8 8c0 6 8 10 8 10z"
           />
         </svg>
-        <span>E10</span>
+        <span>Preise</span>
       </a>
       <a href="favoriten.html" class="nav-item active" aria-current="page">
         <svg viewBox="0 0 24 24">
@@ -101,11 +105,11 @@
       </a>
     </nav>
 
+    <script src="price-caps.js"></script>
     <script src="web-config.js?v=20260725-simple-v1"></script>
-    <script src="app-stats.js"></script>
+    <script src="app-stats.js?v=20261228-hourly"></script>
     <script src="fuel-breakdown.js?v=20260501-energy-tax-rebate"></script>
     <script>
-      const DATA_BASE = window.TankzeitWebConfig?.dataBase || "data2/";
       const TANKERKOENIG_APOLOGY =
         "Entschuldigung, Tankerkönig ist derzeit nicht erreichbar. Bitte versuche es später erneut.";
       const NO_LIVE_PRICE_TEXT = "Livepreis nicht verfügbar";
@@ -138,8 +142,8 @@
         return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
       }
 
-      function chartUrl(stationId, stationName, lat, lng) {
-        return `chart.html?id=${stationId}&fuel=e10&name=${encodeURIComponent(stationName)}&lat=${lat}&lng=${lng}`;
+      function chartUrl(stationId, stationName, lat, lng, fuel) {
+        return `chart.html?id=${stationId}&fuel=${fuel}&name=${encodeURIComponent(stationName)}&lat=${lat}&lng=${lng}`;
       }
 
       function favoriteById(id) {
@@ -201,7 +205,7 @@
       async function fetchJson(url) {
         let response;
         try {
-          response = await fetch(url);
+          response = await fetch(url, isTankerkoenigRequest(url) ? { cache: "no-store" } : {});
         } catch (err) {
           if (isTankerkoenigRequest(url)) {
             throw new Error(TANKERKOENIG_APOLOGY);
@@ -231,42 +235,22 @@
       }
 
       async function loadPrices() {
+        window.TankzeitPriceCaps?.setPrices([]);
         if (!ids.length) {
           favoritesEl.innerHTML =
-            "<tr><td colspan='6'>Keine Favoriten gespeichert.</td></tr>";
+            "<tr><td colspan='5'>Keine Favoriten gespeichert.</td></tr>";
           setStatus(
-            "Noch keine Favoriten. Füge welche auf der Startseite hinzu.",
+            "Noch keine Favoriten. Wähle eine Tankstelle unter „Preise“.",
           );
           return;
         }
 
         const url = `https://creativecommons.tankerkoenig.de/json/prices.php?ids=${ids.join(",")}&apikey=fe8673d1-47be-1156-77e4-040e06cb785c`;
-        await Promise.allSettled(
-          ids.map(async (id) => {
-            const statsUrl = `${DATA_BASE}${id.split("-").join("/")}/e10.json`;
-            const stats = await fetchJson(statsUrl);
-            const profile = document.getElementById(`${id}-profile`);
-            const minimum = document.getElementById(`${id}-minimum`);
-            if (profile) {
-              const station = fav.find((f) => f.id === id) || {};
-              const stationName = station.name || "Tankstelle";
-              const detailsHref = hrefForHtml(
-                chartUrl(id, stationName, station.lat || "", station.lng || ""),
-              );
-              profile.innerHTML = `<a href="${detailsHref}">${escapeHtml(TankzeitStats.profileText(stats, "Details"))}</a>`;
-            }
-            if (minimum) {
-              minimum.textContent = TankzeitStats.relativeMinimumText(
-                stats,
-                stats.text || "-",
-              );
-            }
-          }),
-        );
-
         try {
+          const requestedAt = Date.now();
           const prices = await fetchJson(url);
           setLivePriceAvailability(true);
+          const comparisons = [];
 
           ids.forEach((id) => {
             const e10 = document.getElementById(`${id}-e10`);
@@ -282,14 +266,19 @@
               diesel.textContent = "-";
               return;
             }
-            const priceDate = new Date().toISOString();
-            e10.innerHTML = `<a class="price-link" href="${hrefForHtml(
-              breakdownUrl(station, "e10", entry.e10, priceDate),
-            )}">${escapeHtml(String(entry.e10))} €/l</a>`;
-            diesel.innerHTML = `<a class="price-link" href="${hrefForHtml(
-              breakdownUrl(station, "diesel", entry.diesel, priceDate),
-            )}">${escapeHtml(String(entry.diesel))} €/l</a>`;
+            const priceDate = new Date(requestedAt).toISOString();
+            for (const [fuel, cell] of [["e10", e10], ["diesel", diesel]]) {
+              const price = entry[fuel];
+              if (!Number.isFinite(price) || price <= 0) continue;
+              cell.innerHTML = `<a class="price-link" href="${hrefForHtml(
+                breakdownUrl(station, fuel, price, priceDate),
+              )}">${price.toFixed(3).replace(".", ",")} €/l</a>`;
+              if (prices.ok === true && entry.status === "open") {
+                comparisons.push({ cell, id, fuel, price });
+              }
+            }
           });
+          window.TankzeitPriceCaps?.setPrices(comparisons, requestedAt);
           clearStatus();
         } catch (err) {
           if (err && err.message === TANKERKOENIG_APOLOGY) {
@@ -302,26 +291,47 @@
         }
       }
 
+      function updateProfiles() {
+        for (const id of ids) {
+          for (const fuel of ["e10", "diesel"]) {
+            const link = document.getElementById(`${id}-time-${fuel}`);
+            if (!link) continue;
+            const label = fuel === "e10" ? "E10" : "Diesel";
+            link.textContent = label + " · …";
+            TankzeitStats.loadStation(id, fuel).then((result) => {
+              link.textContent = label + " · " + (result?.text || "Keine Tagesdaten");
+            });
+          }
+        }
+      }
+
+      TankzeitStats.watchDay(updateProfiles);
+
       function render() {
+        window.TankzeitPriceCaps?.setPrices([]);
         if (!fav.length) {
           favoritesEl.innerHTML =
-            "<tr><td colspan='6'>Keine Favoriten gespeichert.</td></tr>";
+            "<tr><td colspan='5'>Keine Favoriten gespeichert.</td></tr>";
           return;
         }
         favoritesEl.innerHTML = fav
           .map(
             (station) => {
               const mapsHref = hrefForHtml(mapsUrl(station.lat, station.lng));
-              const detailsHref = hrefForHtml(
-                chartUrl(station.id, station.name, station.lat, station.lng),
+              const detailsHref = (fuel) => hrefForHtml(
+                chartUrl(station.id, station.name, station.lat, station.lng, fuel),
               );
               return `
           <tr>
             <td data-label="Name"><a href="${mapsHref}" target="_blank" rel="noopener">${escapeHtml(station.name)}</a></td>
             <td data-label="E10" id="${station.id}-e10">...</td>
             <td data-label="Diesel" id="${station.id}-diesel">...</td>
-            <td data-label="E10 Mittag / Senkungen" id="${station.id}-profile"><a href="${detailsHref}">Details</a></td>
-            <td data-label="Tankzeit" id="${station.id}-minimum">-</td>
+            <td data-label="Gestern am günstigsten">
+              <div>
+                <a id="${station.id}-time-e10" href="${detailsHref("e10")}">E10</a><br />
+                <a id="${station.id}-time-diesel" href="${detailsHref("diesel")}">Diesel</a>
+              </div>
+            </td>
             <td><button class="remove" data-id="${station.id}">🗑️</button></td>
           </tr>
         `;
@@ -333,9 +343,11 @@
           btn.addEventListener("click", () => removeAndStore(btn.dataset.id));
         });
 
+        updateProfiles();
         loadPrices();
       }
 
+      document.querySelector("#price-cap-refresh button").addEventListener("click", loadPrices);
       setLivePriceAvailability(true);
       render();
     </script>

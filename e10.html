@@ -69,6 +69,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css?v=20260409-app-promo-v18" />
+    <link rel="stylesheet" href="price-caps.css" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -114,12 +115,8 @@
     <main class="app">
       <header>
         <div class="brand">
-          <h1>Tankzeit</h1>
-          <p>
-            Finde die beste Zeit für E10. Wir analysieren aktuelle Preismuster
-            der Tankstellen in deiner Nähe und zeigen dir, wann du Geld sparen
-            kannst.
-          </p>
+          <h1><span id="fuel-title">E10</span> in deiner Nähe</h1>
+          <p>Aktuelle Preise und die günstigsten Stunden des Vortags.</p>
         </div>
         <label class="filter-chip" for="sort-mode">
           <span class="filter-chip-label">
@@ -159,9 +156,9 @@
             <tr>
               <th></th>
               <th>Name</th>
-              <th>Tankzeit</th>
+              <th>Gestern am günstigsten</th>
               <th id="price-heading">Preis €/l</th>
-              <th>Preisverlauf</th>
+              <th>Günstigstes Stundenmittel</th>
               <th>Entfernung</th>
             </tr>
           </thead>
@@ -172,6 +169,10 @@
           </tbody>
         </table>
       </section>
+      <div id="price-cap-refresh" hidden>
+        <a href="info.html#hoechstpreise">Höchstpreise der MTS-K</a>
+        <button type="button" class="btn">Livepreise aktualisieren</button>
+      </div>
     </main>
 
     <nav class="nav-bar" aria-label="Hauptnavigation">
@@ -182,7 +183,7 @@
           <path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18" />
           <path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.5a2.5 2.5 0 0 0-.73-1.77L18 5" />
         </svg>
-        <span>Diesel</span>
+        <span>Tankzeit</span>
       </a>
       <a href="e10.html" class="nav-item active e10" aria-current="page">
         <svg viewBox="0 0 24 24">
@@ -190,7 +191,7 @@
             d="M12 22s8-4 8-10c0-4.42-3.58-8-8-8s-8 3.58-8 8c0 6 8 10 8 10z"
           />
         </svg>
-        <span>E10</span>
+        <span>Preise</span>
       </a>
       <a href="favoriten.html" class="nav-item">
         <svg viewBox="0 0 24 24">
@@ -217,12 +218,15 @@
       </a>
     </nav>
 
+    <script src="price-caps.js"></script>
     <script src="web-config.js?v=20260725-simple-v1"></script>
-    <script src="app-stats.js"></script>
+    <script src="app-stats.js?v=20261228-hourly"></script>
     <script src="station-catalog.js"></script>
     <script>
-      const DATA_BASE = window.TankzeitWebConfig?.dataBase || "data2/";
-      const FUEL = "e10";
+      const requestedFuel = new URLSearchParams(location.search).get("fuel");
+      const FUEL = Object.hasOwn(TankzeitStats.fuelLabels, requestedFuel) ? requestedFuel : "e10";
+      document.getElementById("fuel-title").textContent = TankzeitStats.fuelLabels[FUEL];
+      document.title = "Tankzeit | " + TankzeitStats.fuelLabels[FUEL] + " in deiner Nähe";
       const TANKERKOENIG_APOLOGY =
         "Entschuldigung, Tankerkönig ist derzeit nicht erreichbar. Bitte versuche es später erneut.";
       const NO_LIVE_PRICE_TEXT = "Livepreis nicht verfügbar";
@@ -445,7 +449,7 @@
       async function fetchJson(url) {
         let response;
         try {
-          response = await fetch(url);
+          response = await fetch(url, isTankerkoenigRequest(url) ? { cache: "no-store" } : {});
         } catch (err) {
           if (isTankerkoenigRequest(url)) {
             throw new Error(TANKERKOENIG_APOLOGY);
@@ -514,7 +518,23 @@
         });
       }
 
-      async function renderStations(stations) {
+      function updateProfiles() {
+        for (const cell of stationsEl.querySelectorAll('[data-label="Gestern am günstigsten"]')) {
+          const id = cell.closest("tr").id;
+          const link = document.getElementById(`${id}-profile`).querySelector("a");
+          cell.textContent = "…";
+          link.textContent = "Tagesprofil";
+          TankzeitStats.loadStation(id, FUEL).then((result) => {
+            if (!cell.isConnected) return;
+            cell.textContent = result?.text || "Keine Tagesdaten";
+            if (result) link.textContent = TankzeitStats.formatPrice(result.minimum);
+          });
+        }
+      }
+
+      TankzeitStats.watchDay(updateProfiles);
+
+      async function renderStations(stations, requestedAt) {
         const limited = normalizeStations(stations).slice(0, 10);
         stationsEl.innerHTML = limited
           .map((s) => {
@@ -527,14 +547,21 @@
             <tr id="${s.id}">
               <td class="station-favorite-cell"><button class="fav" data-id="${s.id}" ${isSaved ? "disabled" : ""}>${isSaved ? "❤️" : "🤍"}</button></td>
               <td data-label="Name"><a href="${stationDetailsHref}">${formatStationName(s)}</a></td>
-              <td data-label="Tankzeit" id="${s.id}-minimum">-</td>
-              <td data-label="Preis">${livePricesAvailable ? `${s[FUEL]} €/l` : NO_LIVE_PRICE_TEXT}</td>
-              <td data-label="Preisverlauf" id="${s.id}-profile"><a href="${priceHistoryHref}">Details</a></td>
+              <td data-label="Gestern am günstigsten" id="${s.id}-minimum">-</td>
+              <td data-label="Preis" id="${s.id}-price">${livePricesAvailable ? `${s[FUEL].toFixed(3).replace(".", ",")} €/l` : NO_LIVE_PRICE_TEXT}</td>
+              <td data-label="Günstigstes Stundenmittel" id="${s.id}-profile"><a href="${priceHistoryHref}">Details</a></td>
               <td data-label="Entfernung">${formatDistanceKm(s.dist)}</td>
             </tr>
           `;
           })
           .join("");
+
+        if (livePricesAvailable && requestedAt) {
+          window.TankzeitPriceCaps?.setPrices(limited.map((station) => ({
+            cell: document.getElementById(`${station.id}-price`),
+            id: station.id, fuel: FUEL, price: station[FUEL],
+          })), requestedAt);
+        }
 
         document.querySelectorAll(".fav:not([disabled])").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -550,36 +577,21 @@
           });
         });
 
-        await Promise.allSettled(
-          limited.map(async (s) => {
-            const statsUrl = `${DATA_BASE}${s.id.split("-").join("/")}/${FUEL}.json`;
-            const stats = await fetchJson(statsUrl);
-            const priceHistoryHref = hrefForHtml(
-              chartUrl(s.id, s.name, s.lat, s.lng),
-            );
-            document.getElementById(`${s.id}-profile`).innerHTML =
-              `<a href="${priceHistoryHref}">${escapeHtml(TankzeitStats.profileText(stats, "Details"))}</a>`;
-            document.getElementById(`${s.id}-minimum`).textContent =
-              TankzeitStats.relativeMinimumText(stats, stats.text || "-");
-
-            if (TankzeitStats.isNowInRelativeMinimumWindow(stats)) {
-              const row = document.getElementById(s.id);
-              row.classList.add("row-highlight");
-            }
-          }),
-        );
+        updateProfiles();
       }
 
       async function loadStations(lat, lng) {
+        window.TankzeitPriceCaps?.setPrices([]);
         currentCenter = { lat, lng };
         setStatus("Stationen werden geladen...");
         const url = `https://creativecommons.tankerkoenig.de/json/list.php?rad=10&type=all&sort=dist&lat=${lat}&lng=${lng}&apikey=fe8673d1-47be-1156-77e4-040e06cb785c`;
         try {
+          const requestedAt = Date.now();
           const prices = await fetchJson(url);
           setLivePriceAvailability(true);
           const stations = sortStations(
             normalizeStations(
-              (prices.stations || []).filter((s) => s.isOpen && s[FUEL] != null),
+              (prices.stations || []).filter((s) => s?.isOpen === true && Number.isFinite(s[FUEL])),
             ),
           );
           if (!stations.length) {
@@ -588,7 +600,7 @@
             setStatus("Keine Stationen im Umkreis.");
             return;
           }
-          await renderStations(stations);
+          await renderStations(stations, prices.ok === true ? requestedAt : null);
           clearStatus();
         } catch (err) {
           if (err && err.message === TANKERKOENIG_APOLOGY) {
@@ -627,6 +639,9 @@
       }
 
       setLivePriceAvailability(true);
+      document.querySelector("#price-cap-refresh button").addEventListener("click", () => {
+        if (currentCenter) loadStations(currentCenter.lat, currentCenter.lng);
+      });
       locationRequestBtn.addEventListener("click", requestLocation);
       requestLocation();
     </script>
