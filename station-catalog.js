@@ -29,6 +29,9 @@
           throw new Error(`Request failed: ${response.status}`);
         }
         return response.json();
+      }).catch((error) => {
+        stationCatalogPromise = null;
+        throw error;
       });
     }
     return stationCatalogPromise;

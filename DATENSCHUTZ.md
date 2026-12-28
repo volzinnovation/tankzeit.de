@@ -1,6 +1,6 @@
 # Datenschutzhinweise für Tankzeit (iOS-App)
 
-Stand: 22.02.2026
+Stand: 28.12.2026
 
 Diese Datenschutzhinweise informieren über die Verarbeitung personenbezogener Daten bei Nutzung der iOS-App **Tankzeit** sowie der zugehörigen Datenquellen.
 
@@ -69,6 +69,10 @@ Die App nutzt externe Datenquellen/APIs. Dabei werden Anfragen direkt von der Ap
 
 3. **Apple (Plattformbetrieb)**
    - iOS-Berechtigungen, App Store, Systemdienste
+
+4. **Bundesweite Höchstpreise**
+   - https://live-eu.woladen.de/v1/fuel/price-caps
+   - Die App ruft Höchstpreise der MTS-K aus der Mobilithek ab. Dabei entstehen technische Verbindungsdaten. Standort, Tankstellen-IDs und Favoriten werden bei diesem Abruf nicht übertragen. Die Zuordnung zu den Tankstellen und der Preisvergleich erfolgen auf dem Gerät.
 
 Je nach Betriebsumgebung können zusätzlich Hosting-/CDN-Provider eingebunden sein.
 

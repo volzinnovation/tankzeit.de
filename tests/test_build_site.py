@@ -1,10 +1,14 @@
+from datetime import date
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import json
 import unittest
 from unittest.mock import patch
 
 from scripts.build_site import (
     build_legacy_alias_page,
     build_station_page,
-    has_noon_reset_stats,
+    load_station_stats,
     json_for_script,
 )
 
@@ -25,48 +29,23 @@ def _station() -> dict[str, object]:
 
 def _generic_stats() -> dict[str, object]:
     return {
+        "profile_type": "berlin_day_hourly_v1",
+        "station_id": "station-1",
+        "fuel": "diesel",
         "text": "18 - 24h",
         "besthours": [18, 19, 20, 21, 22, 23],
         "minabs": 2.139,
         "maxabs": 2.219,
         "span": 0.08,
-        "law_effective_date": "2026-04-01",
         "analysis_start": "2026-04-08",
         "analysis_end": "2026-04-08",
         "analysis_days": 1,
-        "summary": {
-            "days": 0,
-            "law_effective_date": "2026-04-01",
-            "analysis_start": None,
-            "analysis_end": None,
-            "analysis_days": 1,
-        },
-    }
-
-
-def _noon_reset_stats() -> dict[str, object]:
-    return {
-        "text": "12 - 24h",
-        "besthours": list(range(12, 24)),
-        "minabs": 2.109,
-        "maxabs": 2.159,
-        "span": 0.05,
-        "law_effective_date": "2026-04-01",
-        "analysis_start": "2026-04-05",
-        "analysis_end": "2026-04-06",
-        "analysis_days": 2,
-        "summary": {
-            "days": 1,
-            "law_effective_date": "2026-04-01",
-            "analysis_start": "2026-04-05",
-            "analysis_end": "2026-04-05",
-            "analysis_days": 2,
-            "noon_price_median": 2.159,
-            "post_noon_decreases_median": 0,
-            "post_noon_increases_median": 0,
-            "min_time_text": "12:00",
-            "min_duration_text": "24h",
-        },
+        "daily_average": 2.199,
+        "hourly": [
+            {"hour": h, "average_price": 2.139 if h >= 18 else 2.219,
+             "price": -0.06 if h >= 18 else 0.02}
+            for h in range(24)
+        ],
     }
 
 
@@ -84,49 +63,53 @@ class BuildSiteTests(unittest.TestCase):
         self.assertIn('<meta name="twitter:card" content="summary_large_image" />', html)
         self.assertIn('content="https://tankzeit.de/img/social-card-v2.png"', html)
         self.assertIn(
-            'content="Diesel im Tagesprofil meist günstig: 18 - 24h. Direktlinks zu Diesel-, E10- und E5-Charts auf tankzeit.de."',
+            'content="Günstigste Stunden für Diesel am 08.04.2026 · 18 - 24h. Direktlinks zu Diesel-, E10- und E5-Charts auf tankzeit.de."',
             html,
         )
         self.assertIn('name="twitter:image:alt"', html)
 
-    def test_metadata_only_summary_does_not_enable_noon_reset_copy(self) -> None:
-        stats_by_fuel = {
-            "diesel": _generic_stats(),
-            "e10": _generic_stats(),
-            "e5": _generic_stats(),
-        }
-
-        self.assertFalse(has_noon_reset_stats(stats_by_fuel["diesel"]))
-
-        with patch("scripts.build_site.load_station_stats", return_value=stats_by_fuel):
+    def test_station_reports_only_current_profiles_and_no_noon_reference(self):
+        with TemporaryDirectory() as tmpdir, patch(
+            "scripts.build_site.DATA2_DIR", Path(tmpdir)
+        ), patch("scripts.build_site.yesterday", return_value=date(2026, 4, 8)):
+            directory = Path(tmpdir) / "station" / "1"
+            directory.mkdir(parents=True)
+            profile = _generic_stats()
+            (directory / "diesel.json").write_text(json.dumps(profile))
+            (directory / "e5.json").write_text(json.dumps(
+                dict(profile, fuel="e5", analysis_end="2026-04-07")
+            ))
+            (directory / "e10.json").write_text(json.dumps(
+                dict(profile, fuel="e10", profile_type=None, cycle_hourly=[])
+            ))
+            self.assertEqual(list(load_station_stats("station-1")), ["diesel"])
             _path, html = build_station_page(_station(), {})
-
         self.assertIn("Diesel: 18 - 24h", html)
-        self.assertIn("<strong>Beste Zeit im Tagesprofil:</strong> 18 - 24h", html)
-        self.assertIn("Tagesprofil mit geteilter 12:00-Referenz", html)
-        self.assertIn("Vor- und Nachmittag sind daher nicht direkt als ein gemeinsames Minimum vergleichbar.", html)
-        self.assertIn("00:00-11:59 ggü. Vortag 12:00, 12:00-23:59 ggü. Tages-12:00", html)
-        self.assertIn("00:00-11:59 relativ zu Vortag 12:00, 12:00-23:59 relativ zum Tagespreis um 12:00", html)
-        self.assertNotIn("<strong>12:00-Referenz:</strong>", html)
-        self.assertNotIn("Minimum 12:00-11:59", html)
-        self.assertNotIn("historische Tagesprofile", html)
+        self.assertIn("<strong>Günstigste Stunden am 08.04.2026</strong> 18 - 24h", html)
+        self.assertIn("<strong>Preisspanne am 08.04.2026</strong>", html)
+        self.assertIn('data-profile-day="2026-04-08" hidden> · 08.04.2026', html)
+        self.assertIn("el.dataset.profileDay === day", html)
+        self.assertIn("Keine aktuellen Tagesdaten verfügbar.", html)
+        self.assertNotIn("gestern", html)
+        self.assertNotIn("Vortag", html)
+        self.assertIn("niedrigsten Durchschnittspreis", html)
+        self.assertNotIn("12:00", html)
+        self.assertNotIn("Mittag", html)
 
-    def test_detailed_noon_reset_summary_keeps_noon_reset_copy(self) -> None:
-        stats_by_fuel = {
-            "diesel": _noon_reset_stats(),
-            "e10": _noon_reset_stats(),
-            "e5": _noon_reset_stats(),
-        }
-
-        self.assertTrue(has_noon_reset_stats(stats_by_fuel["diesel"]))
-
-        with patch("scripts.build_site.load_station_stats", return_value=stats_by_fuel):
+    def test_delayed_build_does_not_relabel_an_old_profile(self):
+        with TemporaryDirectory() as tmpdir, patch(
+            "scripts.build_site.DATA2_DIR", Path(tmpdir)
+        ), patch("scripts.build_site.yesterday", return_value=date(2026, 4, 9)):
+            directory = Path(tmpdir) / "station" / "1"
+            directory.mkdir(parents=True)
+            (directory / "diesel.json").write_text(json.dumps(_generic_stats()))
+            self.assertEqual(load_station_stats("station-1"), {})
             _path, html = build_station_page(_station(), {})
-
-        self.assertIn("12:00-Referenz", html)
-        self.assertIn("Minimum 12:00-11:59", html)
-        self.assertIn("Minimum meist 12:00 Uhr für 24h", html)
-        self.assertIn("den 12:00-Referenzpreis", html)
+        self.assertIn("Keine Bestzeit hinterlegt.", html)
+        self.assertNotIn("18 - 24h", html)
+        self.assertNotIn("08.04.2026", html)
+        self.assertNotIn("09.04.2026", html)
+        self.assertNotIn("gestern", html)
 
     def test_station_page_offers_default_navigation_app_link(self) -> None:
         stats_by_fuel = {

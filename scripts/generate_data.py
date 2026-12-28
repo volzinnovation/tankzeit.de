@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import io
 import json
 import os
@@ -11,6 +12,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Iterable, List, Dict
+from uuid import UUID
 from xml.etree import ElementTree as ET
 
 import certifi
@@ -20,32 +22,16 @@ import requests
 from tqdm import tqdm
 
 try:
-    from .noon_outputs import (
-        build_noon_snapshot,
-        collect_history_rows,
-        dated_noon_snapshot_path as _dated_noon_snapshot_path,
-        write_history_files,
-        write_snapshot,
-    )
-    from .noon_reference import (
-        HISTOGRAM_BUCKET_MINUTES,
-        build_noon_reference_histograms,
-        select_noon_reference_from_series,
-    )
+    from .price_cap_stations import write_index
+    from .berlin_day import PROFILE_TYPE, day_profile
+    from .noon_outputs import build_noon_snapshot, dated_noon_snapshot_path as _dated_noon_snapshot_path
+    from .noon_reference import select_noon_reference_from_series
     from .time_utils import parse_timestamps_to_utc
 except ImportError:  # pragma: no cover
-    from noon_outputs import (
-        build_noon_snapshot,
-        collect_history_rows,
-        dated_noon_snapshot_path as _dated_noon_snapshot_path,
-        write_history_files,
-        write_snapshot,
-    )
-    from noon_reference import (
-        HISTOGRAM_BUCKET_MINUTES,
-        build_noon_reference_histograms,
-        select_noon_reference_from_series,
-    )
+    from price_cap_stations import write_index
+    from berlin_day import PROFILE_TYPE, day_profile
+    from noon_outputs import build_noon_snapshot, dated_noon_snapshot_path as _dated_noon_snapshot_path
+    from noon_reference import select_noon_reference_from_series
     from time_utils import parse_timestamps_to_utc
 
 TZ = pytz.timezone("Europe/Berlin")
@@ -86,7 +72,11 @@ def _read_csv_from_url(url: str, label: str | None = None, show: bool = True) ->
     text = response.text.lstrip()
     if text.startswith("<") or text.startswith("{"):
         raise ValueError("Unexpected response payload (not CSV).")
-    return pd.read_csv(io.StringIO(text))
+    return pd.read_csv(io.StringIO(text), dtype={
+        "uuid": "string", "station_uuid": "string", "name": "string",
+        "brand": "string", "street": "string", "house_number": "string",
+        "post_code": "string", "city": "string",
+    })
 
 
 def _read_text_from_url(url: str, label: str | None = None, show: bool = True) -> str:
@@ -200,11 +190,34 @@ def download_stations(target_path: Path, target_day: date) -> pd.DataFrame:
             "Failed to download stations CSV. Set TK_USER and TK_PASS to "
             "access the Tankerkönig data repository."
         )
+    # The following build replaces every station page. Reject a header-only
+    # or unrecognizable catalogue before replacing the current station index.
+    if "uuid" not in df and "station_uuid" in df:
+        df = df.rename(columns={"station_uuid": "uuid"})
+    required = ["uuid", "latitude", "longitude"]
+    if not set(required).issubset(df.columns) or df.dropna(subset=required).empty:
+        raise RuntimeError("No usable stations in the downloaded catalogue.")
+    def canonical_uuid(value: object) -> str | None:
+        try:
+            return str(UUID(str(value)))
+        except ValueError:
+            return None
+
+    df["uuid"] = df["uuid"].map(canonical_uuid)
+    df = df.loc[df["uuid"].notna() & ~df["uuid"].duplicated(keep=False)].copy()
+    if df.dropna(subset=required).empty:
+        raise RuntimeError("No usable stations in the downloaded catalogue.")
+    if "name" not in df:
+        df["name"] = None
+    names = df["name"].fillna("").astype(str).str.strip()
+    brands = df["brand"].fillna("").astype(str).str.strip() if "brand" in df else names
+    df["name"] = names.where(names.ne(""), brands).replace("", "Tankstelle")
     for col in ("openingtimes_json", "first_active"):
         if col in df.columns:
             df = df.drop(columns=[col])
     target_path.parent.mkdir(parents=True, exist_ok=True)
     target_path.write_text(df.to_json(orient="records", force_ascii=False), encoding="utf-8")
+    write_index(target_path)
     return df
 
 
@@ -264,19 +277,25 @@ def _load_prices_with_days(days: DateRange) -> tuple[pd.DataFrame, list[date]]:
     for day in tqdm(list(days.iter_days()), desc="Downloading prices", unit="day"):
         url = f"{TANKER_BASE}/{_data_path('prices', day)}"
         try:
-            frames.append(_read_csv_from_url(url, label=f"prices {day:%Y-%m-%d}", show=False))
-            available_days.append(day)
+            frame = _read_csv_from_url(url, label=f"prices {day:%Y-%m-%d}", show=False)
         except Exception:
             continue
+        if frame.empty or not {"date", "station_uuid"}.issubset(frame.columns):
+            continue
+        parsed = _parse_dates_utc(frame["date"])
+        if parsed.isna().any() or not (parsed.dt.tz_convert(TZ).dt.date == day).all():
+            continue
+        frame["date"] = parsed
+        frames.append(frame)
+        available_days.append(day)
     if not frames:
         raise RuntimeError(
             "Failed to download any price CSV files. Set TK_USER and TK_PASS "
             "to access the Tankerkönig data repository."
         )
     data = pd.concat(frames, ignore_index=True)
-    data["date"] = _parse_dates_utc(data["date"])
     data = data.dropna(subset=["date", "station_uuid"])
-    data = data.sort_values("date")
+    data = data.sort_values("date", kind="stable")
     return data, available_days
 
 
@@ -846,71 +865,51 @@ def _brand_distribution_summary(
     return rows
 
 
-def _write_station_output(
-    out_dir: Path,
-    fuel: str,
-    hourly: pd.DataFrame,
-    best_hourly: pd.DataFrame,
-    minabs: float,
-    maxabs: float,
-    daily_rows: List[dict[str, object]],
-    daily_summary: dict[str, object],
-    cycle_hourly: List[dict[str, object]],
-    cycle_summary: dict[str, object],
-    analysis_start: date,
-    analysis_end: date,
-) -> None:
+def _fuel_events(station: pd.DataFrame, fuel: str) -> Iterable[tuple[int, float]]:
+    """Read one fuel from chronologically ordered Tankerkönig update rows."""
+    flags = station.get(f"{fuel}change")
+    if flags is None:
+        # Older exports without change columns contain complete price snapshots.
+        for stamp, value in station[fuel].items():
+            yield stamp.value, float(value)
+        return
+
+    known = False
+    for (stamp, value), flag in zip(station[fuel].items(), flags):
+        if flag == 0:
+            # Another fuel changed. A complete initial snapshot can establish
+            # carry-in, but an unchanged row cannot undo a removal.
+            if known or not 0.50 <= value <= 5.00:
+                continue
+        elif flag not in (1, 3):
+            # 2 means removed, even if a stale numeric value accompanies it.
+            # Unknown or malformed flags also interrupt coverage.
+            value = float("nan")
+        known = True
+        yield stamp.value, float(value)
+
+
+def _write_station_output(out_dir: Path, station_id: str, fuel: str, profile: dict) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    csv_path = out_dir / f"{fuel}.csv"
-    json_path = out_dir / f"{fuel}.json"
-
-    hourly.to_csv(csv_path, index=False)
-
-    min_val = float(hourly["price"].min())
-    max_val = float(hourly["price"].max())
-    span = float(max_val - min_val)
-    best_source = best_hourly if not best_hourly.empty else hourly
-    best_price = float(best_source["price"].min())
-    best = best_source[best_source["price"] == best_price]["hour"].astype(int).tolist()
-    best_text = _range_text(best)
-    cycle_best_rows = [
-        row
-        for row in cycle_hourly
-        if int(row.get("cycle_hour", -1)) < 24 and row.get("price_median") is not None
-    ]
-    if cycle_best_rows:
-        cycle_best_price = min(float(row["price_median"]) for row in cycle_best_rows)
-        cycle_best = [
-            int(row["clock_hour"])
-            for row in cycle_best_rows
-            if abs(float(row["price_median"]) - cycle_best_price) <= 0.0005
-        ]
-        if cycle_best:
-            best = cycle_best
-            best_text = _cycle_range_text(cycle_best)
+    # Keep the existing two-column deviation CSV for external consumers.
+    with (out_dir / f"{fuel}.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["hour", "price"])
+        writer.writerows((row["hour"], row["price"]) for row in profile["hourly"])
 
     payload = {
-        "hourly": hourly.to_dict(orient="records"),
-        "text": best_text,
-        "besthours": best,
-        "min": min_val,
-        "max": max_val,
-        "minabs": float(minabs),
-        "maxabs": float(maxabs),
-        "span": span,
-        "daily": daily_rows,
-        "summary": daily_summary,
-        "cycle_hourly": cycle_hourly,
-        "cycle_summary": cycle_summary,
-        "law_effective_date": str(LAW_RESET_DATE),
-        "analysis_start": str(analysis_start),
-        "analysis_end": str(analysis_end),
-        "analysis_days": (analysis_end - analysis_start).days + 1,
+        **profile,
+        "station_id": station_id.lower(),
+        "fuel": fuel,
+        "text": _range_text(profile["besthours"]),
     }
+    (out_dir / f"{fuel}.json").write_text(
+        json.dumps(payload, ensure_ascii=False, allow_nan=False), encoding="utf-8"
+    )
 
-    json_path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
 
-
+# These historical calculations remain importable by the manual backfill and
+# counterfactual analysis scripts. The daily publishing path uses day_profile.
 def _legacy_hourly_variation(
     series: pd.Series,
     window_start: datetime,
@@ -1106,7 +1105,7 @@ def parse_args() -> argparse.Namespace:
         "--analysis-days",
         type=int,
         default=1,
-        help="Number of completed days to aggregate into the station-level snapshot.",
+        help="Days of carry-in data to load before yesterday. Profiles always cover yesterday.",
     )
     parser.add_argument(
         "--today",
@@ -1122,7 +1121,7 @@ def generate(
     analysis_days_count: int = 1,
     today_override: date | None = None,
 ) -> None:
-    today = today_override or date.today()
+    today = today_override or datetime.now(TZ).date()
     print("Starting data generation...")
     try:
         brent_snapshot = _fetch_brent_crude_snapshot()
@@ -1138,218 +1137,99 @@ def generate(
 
     if analysis_days_count < 1:
         raise SystemExit("--analysis-days must be at least 1.")
-    desired_analysis_end = today - timedelta(days=1)
-    desired_analysis_start = today - timedelta(days=analysis_days_count)
-    raw_start = desired_analysis_start
-    if analysis_days_count > 1 or desired_analysis_end >= LAW_RESET_DATE:
-        raw_start = desired_analysis_start - timedelta(days=1)
-    data_end = desired_analysis_end
-    data, available_days = _load_prices_with_days(DateRange(raw_start, data_end))
-    if desired_analysis_end not in available_days:
-        raise RuntimeError(
-            f"Required raw price day {desired_analysis_end:%Y-%m-%d} was not available."
-        )
-    analysis_end = desired_analysis_end
-    analysis_start = desired_analysis_start
-    stations_frame = download_stations(output_root / "data" / "stations.json", analysis_end)
+    analysis_end = today - timedelta(days=1)
+    raw_start = analysis_end - timedelta(days=analysis_days_count)
+    data, available_days = _load_prices_with_days(DateRange(raw_start, analysis_end))
+    # A header-only or misdated daily CSV must not turn carry-in from the
+    # previous file into a fictitious nationwide day of unchanged prices.
+    if (
+        analysis_end not in available_days
+        or data.empty
+        or not data["date"].between(_local_dt(analysis_end), _local_dt(today), inclusive="left").any()
+    ):
+        raise RuntimeError(f"Required raw price day {analysis_end:%Y-%m-%d} was not available.")
+    # Without the preceding file even stations with a full day of trade
+    # usually have no known price at midnight. Do not publish a partial run.
+    carry_day = analysis_end - timedelta(days=1)
+    if carry_day not in available_days or not data["date"].between(
+        _local_dt(carry_day), _local_dt(analysis_end), inclusive="left"
+    ).any():
+        raise RuntimeError(f"Required carry-in day {carry_day:%Y-%m-%d} was not available.")
+    # Do not carry a price through a missing upstream file.
+    first_contiguous_day = analysis_end
+    while first_contiguous_day - timedelta(days=1) in available_days:
+        first_contiguous_day -= timedelta(days=1)
+    data = data.loc[data["date"] >= _local_dt(first_contiguous_day)].copy()
+    stations = download_stations(output_root / "data" / "stations.json", analysis_end)
+    station_ids = set(stations[_station_id_column(stations)].dropna().astype(str).str.lower())
+    data["station_uuid"] = data["station_uuid"].astype(str).str.lower()
+    data = data.loc[data["station_uuid"].isin(station_ids)]
     print(f"Loaded {len(data):,} price rows.")
-
-    window_start = datetime.combine(analysis_start, datetime.min.time())
-    window_end = datetime.combine(analysis_end, datetime.max.time())
-    analysis_days = [analysis_start + timedelta(days=offset) for offset in range((analysis_end - analysis_start).days + 1)]
-
     fuels = ("diesel", "e10", "e5")
-    station_ids = (
-        stations_frame[_station_id_column(stations_frame)].dropna().astype(str).sort_values().unique().tolist()
-    )
-    noon_snapshot = build_noon_snapshot(data, station_ids, analysis_end, TZ, fuels=fuels)
-    write_snapshot(noon_snapshot, _dated_noon_snapshot_path(output_root, analysis_end))
-    write_snapshot(noon_snapshot, output_root / "data" / "noon.csv")
-    history_rows: dict[tuple[str, str], list[dict[str, object]]] = {}
-    collect_history_rows(
-        history_rows,
-        noon_snapshot,
-        target_day=analysis_end,
-        history_start_date=LAW_RESET_DATE,
-        fuels=fuels,
-    )
-    history_paths = write_history_files(output_root, history_rows)
-    if history_paths:
-        print(f"Wrote {len(history_paths):,} station fuel noon history files")
-    noon_reference_prices = _load_noon_reference_prices(
-        output_root,
-        fuels,
-        analysis_days,
-    )
-    midnight_reference_prices = _load_midnight_reference_prices(output_root, fuels)
+    hourly_values = {fuel: {hour: [] for hour in range(24)} for fuel in fuels}
+    station_means = []
+    for fuel in fuels:
+        if fuel in data:
+            data[fuel] = pd.to_numeric(data[fuel], errors="coerce").astype("float64")
+            flag = f"{fuel}change"
+            if flag in data:
+                data[flag] = pd.to_numeric(data[flag], errors="coerce").astype("float64")
 
-    # Collect fast-loading management summaries from the latest completed noon cycle.
-    mgmt_hourly_values: Dict[str, Dict[int, List[float]]] = {fuel: {} for fuel in fuels}
-    mgmt_cycle_values: Dict[str, Dict[int, List[float]]] = {fuel: {} for fuel in fuels}
-    mgmt_hourly_station_counts: Dict[str, int] = {fuel: 0 for fuel in fuels}
-    mgmt_cycle_station_counts: Dict[str, int] = {fuel: 0 for fuel in fuels}
-    management_cycle_days = _latest_noon_cycle_days(analysis_end)
-
-    for station_id in tqdm(data["station_uuid"].unique(), desc="Processing stations", unit="station"):
-        station = data[data["station_uuid"] == station_id].copy()
-        if station.empty:
-            continue
-        station["date"] = _parse_dates_utc(station["date"])
-        station = station.dropna(subset=["date"])
-        station = station.sort_values("date")
-
+    groups = data.set_index("date").groupby("station_uuid", sort=False)
+    for station_id, station in tqdm(groups, desc="Processing stations", unit="station"):
+        station_id = str(station_id)
         out_dir = _station_output_dir(output_root / "data2", station_id)
-
+        means = {"station_uuid": station_id}
         for fuel in fuels:
-            if fuel not in station.columns:
+            if fuel not in station:
                 continue
-            fuel_series = pd.to_numeric(station.set_index("date")[fuel], errors="coerce").dropna()
-            if fuel_series.empty:
+            profile = day_profile(_fuel_events(station, fuel), analysis_end)
+            if profile is None:
                 continue
-            station_noon_references = {
-                reference_day: day_prices.get(fuel, {}).get(str(station_id))
-                for reference_day, day_prices in noon_reference_prices.items()
-            }
-            station_midnight_reference = midnight_reference_prices.get(fuel, {}).get(str(station_id))
-            hourly, best_hourly, minabs, maxabs, used_days, filled_minutes = _hourly_variation(
-                fuel_series,
-                window_start,
-                window_end,
-                analysis_days,
-                noon_reference_prices=station_noon_references,
-                midnight_reference_price=station_midnight_reference,
-            )
-            if hourly.empty:
-                continue
-            cycle_days = management_cycle_days or analysis_days
-            daily_rows, daily_summary = _daily_noon_reset_metrics(fuel_series, cycle_days)
-            cycle_hourly, cycle_summary = _noon_to_noon_markdown_profile(
-                fuel_series,
-                cycle_days,
-            )
+            _write_station_output(out_dir, station_id, fuel, profile)
+            means[fuel] = profile["daily_average"]
+            for row in profile["hourly"]:
+                hourly_values[fuel][row["hour"]].append(row["price"])
+        station_means.append(means)
 
-            mgmt_hourly_station_counts[fuel] += 1
-            for row in hourly.itertuples(index=False):
-                if pd.isna(row.price):
-                    continue
-                mgmt_hourly_values[fuel].setdefault(int(row.hour), []).append(float(row.price))
-
-            cycle_rows = [
-                row
-                for row in cycle_hourly
-                if row.get("delta_median") is not None
-            ]
-            if cycle_rows:
-                mgmt_cycle_station_counts[fuel] += 1
-                for row in cycle_rows:
-                    delta_value = row.get("delta_median")
-                    if delta_value is None or pd.isna(delta_value):
-                        continue
-                    cycle_hour = int(row["cycle_hour"])
-                    mgmt_cycle_values[fuel].setdefault(cycle_hour, []).append(float(delta_value))
-
-            _write_station_output(
-                out_dir,
-                fuel,
-                hourly,
-                best_hourly=best_hourly,
-                minabs=minabs,
-                maxabs=maxabs,
-                daily_rows=daily_rows,
-                daily_summary=daily_summary,
-                cycle_hourly=cycle_hourly,
-                cycle_summary=cycle_summary,
-                analysis_start=analysis_start,
-                analysis_end=analysis_end,
-            )
-            if used_days < len(analysis_days):
-                print(
-                    f"{station_id} {fuel}: used {used_days}/{len(analysis_days)} days, "
-                    f"filled minutes {filled_minutes:,}"
-                )
-
-    # Write management summary (boxplot stats per hour) for fast frontend rendering.
-    station_brands = _station_brand_table(stations_frame)
-    brand_snapshot_time = _local_dt(analysis_end, 12, 0)
-    brand_snapshot = noon_snapshot
-    brand_distributions = {
-        fuel: _brand_distribution_summary(brand_snapshot, station_brands, fuel)
-        for fuel in fuels
-    }
-    noon_reference_histograms, noon_reference_summaries = build_noon_reference_histograms(
-        noon_snapshot,
-        TZ,
-        fuels=fuels,
-        bucket_minutes=HISTOGRAM_BUCKET_MINUTES,
-    )
-
+    # Preserve the dated boxplot contract for existing clients. Each bucket
+    # now represents a clock hour and its deviation from the same day's mean.
+    snapshot = pd.DataFrame(station_means)
+    station_brands = _station_brand_table(stations)
     mgmt_summary = {
+        "profile_type": PROFILE_TYPE,
         "snapshot_date": str(analysis_end),
         "generated_at": datetime.now(TZ).isoformat(timespec="seconds"),
-        "analysis_start": str(analysis_start),
+        "analysis_start": str(analysis_end),
         "analysis_end": str(analysis_end),
         "station_counts": {},
-        "view_modes": {},
+        "view_modes": {fuel: "hourly" for fuel in fuels},
         "bucket_counts": {},
         "fuels": {},
-        "brand_snapshot_label": "12:00-Referenz",
+        "brand_snapshot_label": "Tagesmittel",
         "brand_snapshot_date": str(analysis_end),
-        "brand_snapshot_timestamp": brand_snapshot_time.isoformat(timespec="minutes"),
-        "brand_distributions": brand_distributions,
-        "noon_reference_bucket_minutes": HISTOGRAM_BUCKET_MINUTES,
-        "noon_reference_histograms": noon_reference_histograms,
-        "noon_reference_summaries": noon_reference_summaries,
+        "brand_distributions": {
+            fuel: _brand_distribution_summary(snapshot, station_brands, fuel)
+            for fuel in fuels
+        },
     }
     for fuel in fuels:
         fuel_stats = []
-        fuel_view_mode = "cycle" if management_cycle_days and mgmt_cycle_station_counts[fuel] > 0 else "hourly"
-        mgmt_summary["view_modes"][fuel] = fuel_view_mode
-        if fuel_view_mode == "cycle":
-            mgmt_summary["station_counts"][fuel] = mgmt_cycle_station_counts[fuel]
-            values_by_bucket = mgmt_cycle_values[fuel]
-        else:
-            mgmt_summary["station_counts"][fuel] = mgmt_hourly_station_counts[fuel]
-            values_by_bucket = mgmt_hourly_values[fuel]
-        bucket_count = max(
-            values_by_bucket.keys(),
-            default=(23 if fuel_view_mode == "hourly" else 24),
-        ) + 1
-        mgmt_summary["bucket_counts"][fuel] = bucket_count
-        for hour in range(bucket_count):
-            values = values_by_bucket.get(hour, [])
-            clock_hour = (12 + hour) % 24
-            if values:
-                s = pd.Series(values, dtype="float64")
-                base_row = {
-                    "count": int(s.count()),
-                    "min": float(s.min()),
-                    "q1": float(s.quantile(0.25)),
-                    "median": float(s.quantile(0.5)),
-                    "q3": float(s.quantile(0.75)),
-                    "max": float(s.max()),
-                }
-            else:
-                base_row = {
-                    "count": 0,
-                    "min": 0.0,
-                    "q1": 0.0,
-                    "median": 0.0,
-                    "q3": 0.0,
-                    "max": 0.0,
-                }
-            if fuel_view_mode == "cycle":
-                row = {
-                    "cycle_hour": hour,
-                    "clock_hour": clock_hour,
-                    "label": f"{clock_hour:02d}",
-                    **base_row,
-                }
-            else:
-                row = {
-                    "hour": hour,
-                    **base_row,
-                }
-            fuel_stats.append(row)
+        for hour, values in hourly_values[fuel].items():
+            if not values:
+                continue
+            prices = pd.Series(values, dtype="float64")
+            fuel_stats.append({
+                "hour": hour,
+                "count": len(values),
+                "min": float(prices.min()),
+                "q1": float(prices.quantile(0.25)),
+                "median": float(prices.median()),
+                "q3": float(prices.quantile(0.75)),
+                "max": float(prices.max()),
+            })
+        mgmt_summary["station_counts"][fuel] = len(hourly_values[fuel][0])
+        mgmt_summary["bucket_counts"][fuel] = len(fuel_stats)
         mgmt_summary["fuels"][fuel] = fuel_stats
 
     mgmt_path = (

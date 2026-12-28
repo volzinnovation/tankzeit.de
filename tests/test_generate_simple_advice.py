@@ -2,226 +2,78 @@ from __future__ import annotations
 
 import json
 import unittest
-from collections import Counter
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zoneinfo import ZoneInfo
 
-from scripts.generate_simple_advice import (
-    ProfileObservation,
-    build_summary,
-    collect_observations,
-    extract_observation,
-    write_outputs,
-)
+from scripts.berlin_day import PROFILE_TYPE, day_profile, hour_slots
+from scripts.generate_simple_advice import build_summary, write_outputs
 
 
-TARGET_DATE = date(2026, 7, 24)
+DAY = date(2026, 7, 24)
 
 
-def cycle_payload(prices: list[float]) -> dict[str, object]:
-    return {
-        "analysis_end": TARGET_DATE.isoformat(),
-        "span": max(prices) - min(prices),
-        "minabs": min(prices),
-        "maxabs": max(prices),
-        "cycle_hourly": [
-            {
-                "cycle_hour": cycle_hour,
-                "clock_hour": (12 + cycle_hour) % 24,
-                "price_median": price,
-            }
-            for cycle_hour, price in enumerate(prices)
-        ],
-    }
+def store_profile(
+    data: Path, station: str, *, fuel="diesel", day=DAY, low=1.75, high=1.90, **patch
+):
+    station = f"00000000-0000-0000-0000-{ord(station[-1]):012x}"
+    slots = hour_slots(day)
+    profile = day_profile(
+        [(slots[0][0], high), (slots[-2][0], low), (slots[-1][0], high)], day
+    )
+    profile.update(station_id=station, fuel=fuel)
+    profile.update(patch)
+    directory = data.joinpath(*station.split("-"))
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / f"{fuel}.json").write_text(json.dumps(profile))
 
 
 class SimpleAdviceTests(unittest.TestCase):
-    def test_extracts_confirmed_11_oclock_minimum(self) -> None:
-        prices = [2.20 - min(hour, 20) * 0.01 for hour in range(24)]
-        prices[23] = 1.98
-
-        observation, reason = extract_observation(
-            cycle_payload(prices),
-            station_uuid="station-1",
-            fuel="diesel",
-            target_date=TARGET_DATE,
-        )
-
-        self.assertIsNone(reason)
-        self.assertIsNotNone(observation)
-        self.assertTrue(observation.confirmed)
-        self.assertAlmostEqual(observation.raw_saving, 0.22)
-
-    def test_flags_real_exception_without_hiding_negative_saving(self) -> None:
-        prices = [2.00] * 24
-        prices[8] = 1.90
-        prices[23] = 2.05
-
-        observation, reason = extract_observation(
-            cycle_payload(prices),
-            station_uuid="station-2",
-            fuel="e10",
-            target_date=TARGET_DATE,
-        )
-
-        self.assertIsNone(reason)
-        self.assertFalse(observation.confirmed)
-        self.assertAlmostEqual(observation.raw_saving, -0.05)
-        self.assertEqual(observation.best_hour, 20)
-
-    def test_includes_positive_flat_profile_as_zero_saving(self) -> None:
-        payload = {
-            "analysis_end": TARGET_DATE.isoformat(),
-            "span": 0.0,
-            "minabs": 1.989,
-            "maxabs": 1.989,
-            "cycle_hourly": [],
-        }
-
-        observation, reason = extract_observation(
-            payload,
-            station_uuid="trigema",
-            fuel="diesel",
-            target_date=TARGET_DATE,
-        )
-
-        self.assertIsNone(reason)
-        self.assertTrue(observation.confirmed)
-        self.assertEqual(observation.raw_saving, 0.0)
-        self.assertEqual(observation.method, "flat_profile_inferred")
-
-    def test_excludes_cycle_with_invalid_zero_price(self) -> None:
-        prices = [2.00] * 24
-        prices[4] = 0.0
-
-        observation, reason = extract_observation(
-            cycle_payload(prices),
-            station_uuid="station-3",
-            fuel="e5",
-            target_date=TARGET_DATE,
-        )
-
-        self.assertIsNone(observation)
-        self.assertEqual(reason, "invalid_price")
-
-    def test_builds_guarded_consumer_savings_summary(self) -> None:
-        observations = [
-            ProfileObservation(
-                "a",
-                "diesel",
-                TARGET_DATE,
-                2.20,
-                2.00,
-                0.20,
-                True,
-                "cycle_11_start",
-                11,
-            ),
-            ProfileObservation(
-                "b",
-                "diesel",
-                TARGET_DATE,
-                2.00,
-                2.00,
-                0.0,
-                True,
-                "flat_profile_inferred",
-                None,
-            ),
-            ProfileObservation(
-                "c",
-                "e10",
-                TARGET_DATE,
-                2.00,
-                2.05,
-                -0.05,
-                False,
-                "cycle_11_start",
-                20,
-            ),
-        ]
-        exclusions = {fuel: Counter() for fuel in ("diesel", "e10", "e5")}
-        exclusions["e5"]["invalid_price"] = 2
-
-        summary = build_summary(
-            observations,
-            exclusions,
-            TARGET_DATE,
-            generated_at=datetime(2026, 7, 25, 2, 0, tzinfo=ZoneInfo("Europe/Berlin")),
-        )
-
-        self.assertEqual(summary["status"], "exceptions")
-        self.assertEqual(summary["overall"]["eligible_station_fuels"], 3)
-        self.assertEqual(summary["overall"]["confirmed_station_fuels"], 2)
-        self.assertEqual(summary["overall"]["flat_profiles_inferred"], 1)
-        self.assertEqual(
-            summary["overall"]["savings_eur_per_liter"]["minimum"],
-            0.0,
-        )
-        self.assertEqual(
-            summary["overall"]["savings_eur_per_liter"]["maximum"],
-            0.2,
-        )
-        self.assertEqual(summary["overall"]["excluded_station_fuels"], 2)
-        distribution = summary["savings_distributions"]["all"]
-        self.assertEqual(distribution["sample_size"], 3)
-        self.assertEqual(
-            sum(bin_row["count"] for bin_row in distribution["bins"]),
-            3,
-        )
-        self.assertEqual(
-            distribution["savings_eur_per_liter"]["median"],
-            0.0,
-        )
-        self.assertEqual(
-            summary["savings_distributions"]["diesel"]["sample_size"],
-            2,
-        )
-        self.assertEqual(summary["cycle"]["start"], "2026-07-23T12:00:00+02:00")
-        self.assertEqual(summary["cycle"]["end"], "2026-07-24T11:59:59+02:00")
-
-    def test_collects_station_paths_and_writes_idempotent_history(self) -> None:
+    def test_one_complete_cohort_excludes_old_and_incorrect_profiles(self):
         with TemporaryDirectory() as tmpdir:
-            root = Path(tmpdir)
-            station_dir = root / "data2" / "aaaaaaaa" / "bbbb" / "cccc" / "dddd" / "eeeeeeeeeeee"
-            station_dir.mkdir(parents=True)
-            payload = cycle_payload([2.10] * 23 + [1.90])
-            (station_dir / "diesel.json").write_text(
-                json.dumps(payload),
-                encoding="utf-8",
-            )
+            data = Path(tmpdir)
+            store_profile(data, "a-b-c-d-e")
+            store_profile(data, "a-b-c-d-f", low=1.85)
+            store_profile(data, "a-b-c-d-g", day=date(2026, 7, 23))
+            store_profile(data, "a-b-c-d-h", profile_type=None, cycle_hourly=[])
+            store_profile(data, "a-b-c-d-i", hourly=[])
+            store_profile(data, "a-b-c-d-j", station_id="wrong")
+            store_profile(data, "a-b-c-d-k", besthours=[11])
+            store_profile(data, "a-b-c-d-l", daily_average=None)
+            store_profile(data, "a-b-c-d-m", minabs=None)
+            store_profile(data, "a-b-c-d-e", fuel="e10", low=1.90)
+            store_profile(data, "a-b-c-d-e", fuel="e5")
+            summary = build_summary(data, DAY)
+            self.assertEqual(summary["profile_type"], PROFILE_TYPE)
+            self.assertEqual(summary["status"], "available")
+            self.assertEqual(summary["analysis_date"], "2026-07-24")
+            diesel = summary["fuels"]["diesel"]
+            self.assertEqual(diesel["station_count"], 2)
+            self.assertEqual(diesel["besthours"], [22])
+            self.assertEqual(diesel["hourly"][22], {"hour": 22, "average_price": 1.80})
+            self.assertEqual(summary["fuels"]["e10"]["besthours"], list(range(24)))
+            self.assertEqual(summary["fuels"]["e5"]["station_count"], 1)
 
-            observations, exclusions = collect_observations(
-                root / "data2",
-                TARGET_DATE,
+    def test_dated_and_latest_summaries_do_not_rewrite_old_history(self):
+        with TemporaryDirectory() as tmpdir:
+            data = Path(tmpdir)
+            spring = date(2026, 3, 29)
+            for fuel in ("diesel", "e10", "e5"):
+                store_profile(data, "a-b-c-d-e", day=spring, fuel=fuel)
+            summary = build_summary(data, spring)
+            self.assertEqual(len(summary["fuels"]["diesel"]["hourly"]), 23)
+            (data / "history.csv").write_text("unchanged")
+            write_outputs(summary, data)
+            self.assertEqual(
+                (data / "latest.json").read_text(),
+                (data / "2026-03-29.json").read_text(),
             )
-            summary = build_summary(
-                observations,
-                exclusions,
-                TARGET_DATE,
-                generated_at=datetime(
-                    2026,
-                    7,
-                    25,
-                    2,
-                    0,
-                    tzinfo=ZoneInfo("Europe/Berlin"),
-                ),
+            self.assertEqual((data / "history.csv").read_text(), "unchanged")
+            write_outputs(build_summary(data, DAY), data)
+            self.assertEqual(
+                json.loads((data / "latest.json").read_text())["status"], "unavailable"
             )
-            output_dir = root / "data" / "simple"
-            write_outputs(summary, output_dir)
-            write_outputs(summary, output_dir)
-
-            self.assertTrue((output_dir / "latest.json").exists())
-            self.assertTrue(
-                (output_dir / "2026" / "07" / "24" / "advice.json").exists()
-            )
-            history_lines = (output_dir / "history.csv").read_text(
-                encoding="utf-8"
-            ).splitlines()
-            self.assertEqual(len(history_lines), 5)
+            self.assertFalse((data / "2026-07-24.json").exists())
 
 
 if __name__ == "__main__":

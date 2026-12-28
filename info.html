@@ -68,25 +68,43 @@
 
       <section class="card">
         <div class="info-section" id="methode">
-          <h2>11-Uhr-Regel &amp; Nachtanalyse</h2>
+          <h2>Gestern am günstigsten</h2>
           <p>
-            Tankzeit prüft nach jedem abgeschlossenen Preistag alle aktuellen
-            Tankstellen getrennt für Diesel, E10 und E5. Verglichen wird der
-            Medianpreis von 12:00–12:59 Uhr am Vortag mit dem Medianpreis von
-            11:00–11:59 Uhr am Folgetag. 11 Uhr gilt als bestätigt, wenn
-            dieser Preis das günstigste oder ein gleich günstiges
-            Stundenmittel im Mittag-bis-Mittag-Zyklus ist.
+            Wir vergleichen für jede Tankstelle und jeden Kraftstoff die
+            durchschnittlichen Literpreise aller Stunden des Vortags von
+            Mitternacht bis Mitternacht in deutscher Ortszeit. Innerhalb
+            einer Stunde zählt jeder Preis entsprechend seiner Geltungsdauer.
           </p>
           <p>
-            Für die Ersparnis gilt
-            <strong>max(0, Vortag 12 Uhr − Folgetag 11 Uhr)</strong>. Negative
-            Werte werden also nicht als Ersparnis ausgegeben. Unvollständige,
-            veraltete oder unplausible Profile werden ausgewiesen und nicht
-            eingerechnet. Median, Mittelwert, P95, Minimum, Maximum und
-            Stichprobengrößen stehen als Fußnoten direkt unter der Grafik. In
-            den Ansichten Diesel, E10 und E5 zählt jede Tankstelle für den
-            gewählten Kraftstoff genau einmal. Kraftstoffe werden nicht
-            miteinander gemittelt.
+            Wir zeigen alle Stunden mit dem niedrigsten Mittelwert. Aufeinanderfolgende
+            Stunden fassen wir zu einem Zeitraum zusammen. Bei der Zeitumstellung
+            entfällt die fehlende Stunde im Frühjahr. Im Herbst zählen beide
+            Durchläufe der doppelten Stunde. Für unvollständige Tagesprofile
+            geben wir keine günstigste Zeit an.
+          </p>
+          <p>
+            Im Deutschlandvergleich zählt jede Tankstelle mit vollständigen
+            Tagesdaten je Kraftstoff gleich viel. Die günstigste Zeit an
+            deiner Tankstelle kann davon abweichen. Die Auswertung zeigt
+            den vergangenen Tag. Heutige Preise können sich anders entwickeln.
+          </p>
+        </div>
+
+        <div class="info-section" id="hoechstpreise">
+          <h2>Gesetzliche Höchstpreise</h2>
+          <p>
+            Die Markttransparenzstelle für Kraftstoffe (MTS-K) beim Bundeskartellamt
+            veröffentlicht die bundesweiten Höchstpreise für Super E5, Super E10 und
+            Diesel B7 über die
+            <a href="https://mobilithek.info/offers/1070746357198643200">Mobilithek</a>.
+            Für Nebenbetriebe an Bundesautobahnen gelten gesonderte Preise.
+            Abweichende Landesregelungen haben Vorrang.
+          </p>
+          <p>
+            Tankzeit vergleicht aktuelle Preisangaben bei eindeutig zugeordneten
+            Tankstellen. Rot markierte Zeilen zeigen einen gemeldeten Preis über
+            dem Höchstpreis. Bitte prüfe den Preis an der Zapfsäule und die
+            <a href="https://www.markttransparenzstelle.de/">amtlichen Angaben</a>.
           </p>
         </div>
 

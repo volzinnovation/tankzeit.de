@@ -13,6 +13,13 @@ import unicodedata
 from pathlib import Path
 from urllib.parse import quote
 
+try:
+    from .berlin_day import yesterday
+    from .station_profile import valid_profile_prices
+except ImportError:
+    from berlin_day import yesterday
+    from station_profile import valid_profile_prices
+
 ROOT = Path(__file__).resolve().parents[1]
 STATIONS_PATH = ROOT / "data" / "stations.json"
 DATA2_DIR = ROOT / "data2"
@@ -43,13 +50,6 @@ ROOT_URLS = [
     "privacy.html",
     "imprint.html",
 ]
-LAW_RESET_DATE = date(2026, 4, 1)
-POST_LAW_DAY_PROFILE_SHORT = (
-    "00:00-11:59 ggü. Vortag 12:00, 12:00-23:59 ggü. Tages-12:00"
-)
-POST_LAW_DAY_PROFILE_LONG = (
-    "00:00-11:59 relativ zu Vortag 12:00, 12:00-23:59 relativ zum Tagespreis um 12:00"
-)
 TOKEN_RE = re.compile(r"[A-Za-zÄÖÜäöüß]+")
 EXACT_TOKEN_FALLBACKS = {
     "aeuussere": "äußere",
@@ -256,6 +256,7 @@ def station_address(station: dict[str, object]) -> str:
 
 def load_station_stats(station_id: str) -> dict[str, dict[str, object]]:
     normalized_id = station_id.replace("-", "/")
+    day = yesterday()
     stats_by_fuel: dict[str, dict[str, object]] = {}
     for fuel in FUELS:
         path = DATA2_DIR / normalized_id / f"{fuel}.json"
@@ -265,140 +266,53 @@ def load_station_stats(station_id: str) -> dict[str, dict[str, object]]:
             payload = json.loads(path.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
             continue
-        stats_by_fuel[fuel] = payload
+        if (
+            valid_profile_prices(payload, day) is not None
+            and payload.get("station_id") == station_id.lower()
+            and payload.get("fuel") == fuel
+        ):
+            stats_by_fuel[fuel] = payload
     return stats_by_fuel
+
+
+def profile_date_text(stats: dict[str, object]) -> str:
+    return date.fromisoformat(str(stats["analysis_end"])).strftime("%d.%m.%Y")
 
 
 def fuel_range_text(stats: dict[str, object] | None) -> str:
     if not stats:
-        return "Keine historische Spanne verfügbar."
+        return "Keine Preisspanne verfügbar."
     minimum = stats.get("minabs")
     maximum = stats.get("maxabs")
     try:
         return f"{float(minimum):.3f} - {float(maximum):.3f} €/l"
     except (TypeError, ValueError):
-        return "Keine historische Spanne verfügbar."
+        return "Keine Preisspanne verfügbar."
 
 
 def fuel_best_text(stats: dict[str, object] | None) -> str:
     if not stats:
         return "Keine Bestzeit hinterlegt."
-    text = str(stats.get("text") or "").strip()
-    return text or "Keine Bestzeit hinterlegt."
+    hours = stats["besthours"]
+    if len(hours) == len(stats["hourly"]):
+        return "Ganztägig"
+    parts = []
+    start = end = hours[0]
+    for hour in hours[1:]:
+        if hour == end + 1:
+            end = hour
+        else:
+            parts.append(f"{start} - {end + 1}h")
+            start = end = hour
+    parts.append(f"{start} - {end + 1}h")
+    return ", ".join(parts)
 
 
-def _first_number(*values: object) -> float | None:
-    for value in values:
-        try:
-            return float(value)
-        except (TypeError, ValueError):
-            continue
-    return None
-
-
-def _format_count(*values: object) -> str | None:
-    number = _first_number(*values)
-    if number is None:
-        return None
-    if abs(number - round(number)) < 0.05:
-        return str(int(round(number)))
-    return f"{number:.1f}"
-
-
-def fuel_summary(stats: dict[str, object] | None) -> dict[str, object] | None:
-    if not stats:
-        return None
-    summary = stats.get("summary")
-    return summary if isinstance(summary, dict) else None
-
-
-def has_noon_reset_stats(stats: dict[str, object] | None) -> bool:
-    summary = fuel_summary(stats)
-    if not summary:
-        return False
-    for key in (
-        "noon_price_avg",
-        "noon_price_median",
-        "post_noon_decreases_avg",
-        "post_noon_decreases_median",
-        "post_noon_increases_avg",
-        "post_noon_increases_median",
-        "min_time_text",
-        "min_duration_text",
-    ):
-        if key not in summary:
-            continue
-        value = summary.get(key)
-        if isinstance(value, str):
-            if value.strip():
-                return True
-            continue
-        if value is not None:
-            return True
-    return False
-
-
-def has_noon_reference_day_profile(stats: dict[str, object] | None) -> bool:
-    if not stats or has_noon_reset_stats(stats):
-        return False
-    for key in ("analysis_end", "analysis_start"):
-        value = stats.get(key)
-        if not isinstance(value, str) or not value.strip():
-            continue
-        try:
-            if date.fromisoformat(value) >= LAW_RESET_DATE:
-                return True
-        except ValueError:
-            continue
-    return False
-
-
-def fuel_profile_text(stats: dict[str, object] | None) -> str:
-    summary = fuel_summary(stats)
-    if not summary:
-        return "Kein Tagesprofil hinterlegt."
-    noon_price = _first_number(
-        summary.get("noon_price_median"),
-        summary.get("noon_price_avg"),
+def fuel_summary(fuel: str, stats: dict[str, object]) -> str:
+    return (
+        f"Günstigste Stunden für {FUEL_LABELS[fuel]} am {profile_date_text(stats)}"
+        f" · {fuel_best_text(stats)}"
     )
-    decreases = _format_count(
-        summary.get("post_noon_decreases_avg"),
-        summary.get("post_noon_decreases_median"),
-    )
-    increases = _first_number(
-        summary.get("post_noon_increases_avg"),
-        summary.get("post_noon_increases_median"),
-    )
-    parts: list[str] = []
-    if noon_price is not None:
-        parts.append(f"12:00 {noon_price:.3f} €/l")
-    if decreases is not None:
-        parts.append(f"{decreases} Senkungen ab 12 Uhr")
-    if increases is not None and increases > 0.05:
-        parts.append(f"{_format_count(increases)} Erhöhungen ab 12 Uhr")
-    return " · ".join(parts) if parts else "Kein Tagesprofil hinterlegt."
-
-
-def fuel_minimum_text(stats: dict[str, object] | None) -> str:
-    summary = fuel_summary(stats)
-    if not summary:
-        return "Kein Minimum im 12:00-11:59-Fenster hinterlegt."
-    time_text = str(summary.get("min_time_text") or "").strip()
-    duration_text = str(summary.get("min_duration_text") or "").strip()
-    if time_text and duration_text:
-        return f"{time_text} Uhr für {duration_text}"
-    if time_text:
-        return f"{time_text} Uhr"
-    if duration_text:
-        return duration_text
-    return "Kein Minimum im 12:00-11:59-Fenster hinterlegt."
-
-
-def fuel_chip_text(stats: dict[str, object] | None) -> str:
-    summary = fuel_summary(stats)
-    if has_noon_reset_stats(stats) and summary and summary.get("min_time_text"):
-        return f"Minimum meist {fuel_minimum_text(stats)}"
-    return fuel_best_text(stats)
 
 
 def build_station_description(
@@ -412,21 +326,9 @@ def build_station_description(
         stats = stats_by_fuel.get(fuel)
         if not stats:
             continue
-        fuel_label = FUEL_LABELS[fuel]
-        if has_noon_reset_stats(stats):
-            profile = fuel_profile_text(stats)
-            minimum = fuel_minimum_text(stats)
-            snippets.append(
-                f"{fuel_label}: {profile}, Minimum im 12:00-11:59-Fenster meist {minimum}"
-            )
-        elif has_noon_reference_day_profile(stats):
-            snippets.append(
-                f"{fuel_label}: beste Stunden im Tagesprofil {fuel_best_text(stats)} ({POST_LAW_DAY_PROFILE_SHORT})"
-            )
-        else:
-            snippets.append(f"{fuel_label}: beste Tankzeit {fuel_best_text(stats)}")
+        snippets.append(fuel_summary(fuel, stats))
     best_summary = (
-        "; ".join(snippets[:3]) if snippets else "mit historischen Tagesprofilen"
+        " · ".join(snippets[:3]) if snippets else "Tagesprofile für Diesel, E10 und E5"
     )
     place = ", ".join(part for part in (street, city) if part)
     if place:
@@ -442,31 +344,12 @@ def build_station_social_title(name: str, city: str) -> str:
 def build_station_social_description(
     stats_by_fuel: dict[str, dict[str, object]],
 ) -> str:
-    lead = "Historische Preisprofile verfügbar."
+    lead = "Tagesprofile für Diesel, E10 und E5."
     for fuel in FUELS:
         stats = stats_by_fuel.get(fuel)
-        if not stats:
-            continue
-        label = FUEL_LABELS[fuel]
-        best = fuel_best_text(stats)
-        if has_noon_reset_stats(stats):
-            minimum = fuel_minimum_text(stats)
-            if minimum != "Kein Minimum im 12:00-11:59-Fenster hinterlegt.":
-                lead = f"{label}-Minimum meist {minimum}."
-            else:
-                lead = f"{label}: Tagesprofil mit 12:00-Referenz."
+        if stats:
+            lead = f"{fuel_summary(fuel, stats)}."
             break
-        if has_noon_reference_day_profile(stats):
-            if best != "Keine Bestzeit hinterlegt.":
-                lead = f"{label} im Tagesprofil meist günstig: {best}."
-            else:
-                lead = f"{label}: Tagesprofil mit 12:00-Referenz."
-            break
-        if best != "Keine Bestzeit hinterlegt.":
-            lead = f"{label} meist günstig: {best}."
-        else:
-            lead = f"{label}: historisches Preisprofil verfügbar."
-        break
     return truncate_text(
         f"{lead} Direktlinks zu Diesel-, E10- und E5-Charts auf tankzeit.de.",
         180,
@@ -521,36 +404,18 @@ def build_fuel_cards(
     cards: list[str] = []
     for fuel in FUELS:
         stats = stats_by_fuel.get(fuel)
+        day_label = f" am {profile_date_text(stats)}" if stats else ""
+        profile_day = stats["analysis_end"] if stats else ""
         chart_url = attribute_url(
             fuel_chart_url(station_id, fuel, name, latitude, longitude)
         )
-        if has_noon_reset_stats(stats):
-            cards.append(
-                "<article class=\"station-fuel-card\">"
-                f"<h3>{FUEL_LABELS[fuel]}</h3>"
-                f"<p><strong>12:00-Referenz:</strong> {format_text(fuel_profile_text(stats))}</p>"
-                f"<p><strong>Minimum 12:00-11:59:</strong> {format_text(fuel_minimum_text(stats))}</p>"
-                f"<p><strong>Historische Spanne:</strong> {format_text(fuel_range_text(stats))}</p>"
-                f"<a class=\"link-btn secondary-link\" href=\"{chart_url}\">Chart öffnen</a>"
-                "</article>"
-            )
-            continue
-        if has_noon_reference_day_profile(stats):
-            cards.append(
-                "<article class=\"station-fuel-card\">"
-                f"<h3>{FUEL_LABELS[fuel]}</h3>"
-                f"<p><strong>Beste Zeit im Tagesprofil:</strong> {format_text(fuel_best_text(stats))}</p>"
-                f"<p><strong>Referenz:</strong> {POST_LAW_DAY_PROFILE_LONG}</p>"
-                f"<p><strong>Historische Spanne:</strong> {format_text(fuel_range_text(stats))}</p>"
-                f"<a class=\"link-btn secondary-link\" href=\"{chart_url}\">Chart öffnen</a>"
-                "</article>"
-            )
-            continue
         cards.append(
             "<article class=\"station-fuel-card\">"
             f"<h3>{FUEL_LABELS[fuel]}</h3>"
-            f"<p><strong>Beste Zeit:</strong> {format_text(fuel_best_text(stats))}</p>"
-            f"<p><strong>Historische Spanne:</strong> {format_text(fuel_range_text(stats))}</p>"
+            f"<div data-profile-day=\"{format_text(profile_day)}\" hidden>"
+            f"<p><strong>Günstigste Stunden{day_label}</strong> {format_text(fuel_best_text(stats))}</p>"
+            f"<p><strong>Preisspanne{day_label}</strong> {format_text(fuel_range_text(stats))}</p>"
+            "</div><p data-profile-missing>Keine aktuellen Tagesdaten verfügbar.</p>"
             f"<a class=\"link-btn secondary-link\" href=\"{chart_url}\">Chart öffnen</a>"
             "</article>"
         )
@@ -589,6 +454,9 @@ def build_station_page(
     navigation_app_href = attribute_url(navigation_app_url)
     google_maps_href = attribute_url(google_maps_url)
     stats_by_fuel = load_station_stats(station_id)
+    profile = next(iter(stats_by_fuel.values()), None)
+    profile_day = str(profile["analysis_end"]) if profile else ""
+    day_label = f" · {profile_date_text(profile)}" if profile else ""
     description = build_station_description(name, city, street, stats_by_fuel)
     social_title = build_station_social_title(name, city or postcode or "Deutschland")
     social_description = build_station_social_description(stats_by_fuel)
@@ -628,13 +496,6 @@ def build_station_page(
     }
     structured_data = {key: value for key, value in structured_data.items() if value}
     structured_data["image"] = SITE_LOGO_URL
-    has_noon_reset_station_stats = any(
-        has_noon_reset_stats(stats_by_fuel.get(fuel)) for fuel in FUELS
-    )
-    has_noon_reference_day_station_stats = any(
-        has_noon_reference_day_profile(stats_by_fuel.get(fuel)) for fuel in FUELS
-    )
-
     page_html = f"""<!doctype html>
 <html lang="de">
   <head>
@@ -671,21 +532,23 @@ def build_station_page(
     <link rel="stylesheet" href="/styles.css" />
     <script type="application/ld+json">{json_for_script(structured_data)}</script>
   </head>
-  <body class="station-page">
+  <body class="station-page station-page-daily">
     <main class="station-shell">
       <a class="legal-back" href="/index.html">← Zur App</a>
 
       <section class="station-hero">
-        <p class="legal-kicker">Tankzeit Station</p>
+        <p class="legal-kicker">Tankzeit Station<span data-profile-day="{format_text(profile_day)}" hidden>{day_label}</span></p>
         <h1>{format_text(name)}</h1>
         <p class="station-summary">{brand_line}{address_html}</p>
-        <div class="station-chip-row">
-          <span class="station-chip">Diesel: {format_text(fuel_chip_text(stats_by_fuel.get("diesel")))}</span>
-          <span class="station-chip">E10: {format_text(fuel_chip_text(stats_by_fuel.get("e10")))}</span>
-          <span class="station-chip">E5: {format_text(fuel_chip_text(stats_by_fuel.get("e5")))}</span>
+        <div class="station-chip-row" data-profile-day="{format_text(profile_day)}" hidden>
+          <span class="station-chip">Diesel: {format_text(fuel_best_text(stats_by_fuel.get("diesel")))}</span>
+          <span class="station-chip">E10: {format_text(fuel_best_text(stats_by_fuel.get("e10")))}</span>
+          <span class="station-chip">E5: {format_text(fuel_best_text(stats_by_fuel.get("e5")))}</span>
         </div>
         <p class="station-summary">
-          {"Tankzeit zeigt für diese Tankstelle den 12:00-Referenzpreis, die Preisbewegungen im 12:00-11:59-Fenster und das dortige Minimum auf Basis der veröffentlichten Tankerkönig-Daten." if has_noon_reset_station_stats else "Tankzeit zeigt für diese Tankstelle das Tagesprofil mit geteilter 12:00-Referenz: 00:00-11:59 relativ zu Vortag 12:00, 12:00-23:59 relativ zum Tagespreis um 12:00. Vor- und Nachmittag sind daher nicht direkt als ein gemeinsames Minimum vergleichbar." if has_noon_reference_day_station_stats else "Tankzeit zeigt für diese Tankstelle historische Tagesprofile aus den veröffentlichten Tankerkönig-Daten. So findest du schneller die typischen Zeitfenster mit günstigeren Preisen."}
+          Tankzeit zeigt für jeden Kraftstoff die Stunden mit dem niedrigsten Durchschnittspreis am angegebenen Tag.
+          Je länger ein Preis galt, desto stärker geht er in den Stundendurchschnitt ein.
+          Die Preise stammen von Tankerkönig.
         </p>
         <div class="station-actions">
           <a class="link-btn" href="{diesel_chart_url}">Diesel-Chart</a>
@@ -716,6 +579,20 @@ def build_station_page(
         </p>
       </section>
     </main>
+    <script src="/app-stats.js"></script>
+    <script>
+      function updateProfiles() {{
+        const day = window.TankzeitStats.yesterday();
+        document.querySelectorAll("[data-profile-day]").forEach((el) => {{
+          const current = el.dataset.profileDay === day;
+          el.hidden = !current;
+          const fallback = el.nextElementSibling;
+          if (fallback && fallback.hasAttribute("data-profile-missing")) fallback.hidden = current;
+        }});
+      }}
+      updateProfiles();
+      window.TankzeitStats.watchDay(updateProfiles);
+    </script>
   </body>
 </html>
 """

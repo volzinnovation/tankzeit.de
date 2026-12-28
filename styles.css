@@ -1333,3 +1333,18 @@ canvas {
   clip: rect(0, 0, 0, 0);
   border: 0;
 }
+/* Existing generated pages are rebuilt by the daily job; do not expose their legacy advice meanwhile. */
+body.station-page:not(.station-page-daily) .station-chip-row,
+body.station-page:not(.station-page-daily) .station-summary ~ .station-summary,
+body.station-page:not(.station-page-daily) .station-fuel-card p {
+  display: none;
+}
+
+body.station-page:not(.station-page-daily) .station-fuel-card::before {
+  content: "Aktuelle Tagesdaten im Chart öffnen.";
+  display: block;
+}
+
+body.station-page-daily [data-profile-day][hidden] {
+  display: none;
+}

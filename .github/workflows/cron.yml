@@ -87,6 +87,8 @@ jobs:
         run: python scripts/generate_data.py --analysis-days 1
       - name: Rebuild station pages
         run: python scripts/build_site.py
+      - name: Verify and include national averages with station profiles
+        run: python scripts/generate_simple_advice.py --verify-coverage
       - name: Configure git
         run: |
           git config user.name "GitHub Actions Bot"
