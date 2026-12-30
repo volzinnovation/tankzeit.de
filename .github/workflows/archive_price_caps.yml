@@ -2,9 +2,9 @@ name: Archive fuel price caps
 
 on:
   schedule:
-    - cron: "0 12 * * *"
+    - cron: "0 18 * * *"
       timezone: Europe/Berlin
-  workflow_dispatch:  # Retry today after noon. Existing snapshots are immutable.
+  workflow_dispatch:  # Retry today from 18:00 Berlin time. Existing snapshots are immutable.
 
 permissions:
   contents: write
@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Fetch the public response from 5 January 2027 at Berlin noon
+      - name: Fetch the effective limits daily at 18:00 Berlin time from 5 January 2027
         id: fetch
         shell: python
         run: |
@@ -33,7 +33,7 @@ jobs:
           berlin = ZoneInfo("Europe/Berlin")
           first_day = date(2027, 1, 5)
           now = datetime.now(berlin)
-          if now.date() < first_day or now.hour < 12:
+          if now.date() < first_day or now.hour < 18:
               print("Outside the archive window. No request or commit.")
               raise SystemExit(0)
 
