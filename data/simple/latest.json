@@ -1,107 +1,107 @@
 {
   "profile_type": "berlin_day_hourly_v1",
-  "analysis_date": "2026-12-28",
-  "generated_at": "2026-12-29T03:04:47+01:00",
+  "analysis_date": "2026-12-29",
+  "generated_at": "2026-12-30T03:05:46+01:00",
   "status": "available",
   "fuels": {
     "diesel": {
-      "station_count": 14191,
+      "station_count": 14617,
       "hourly": [
         {
           "hour": 0,
-          "average_price": 2.058767176
+          "average_price": 2.065065932
         },
         {
           "hour": 1,
-          "average_price": 2.058752428
+          "average_price": 2.065057768
         },
         {
           "hour": 2,
-          "average_price": 2.058748823
+          "average_price": 2.065056527
         },
         {
           "hour": 3,
-          "average_price": 2.058745825
+          "average_price": 2.065049849
         },
         {
           "hour": 4,
-          "average_price": 2.058741412
+          "average_price": 2.065045205
         },
         {
           "hour": 5,
-          "average_price": 2.058075228
+          "average_price": 2.064813012
         },
         {
           "hour": 6,
-          "average_price": 2.055951688
+          "average_price": 2.063876238
         },
         {
           "hour": 7,
-          "average_price": 2.052165273
+          "average_price": 2.062185892
         },
         {
           "hour": 8,
-          "average_price": 2.047810359
+          "average_price": 2.060158903
         },
         {
           "hour": 9,
-          "average_price": 2.043008792
+          "average_price": 2.055174146
         },
         {
           "hour": 10,
-          "average_price": 2.039691536
+          "average_price": 2.046556249
         },
         {
           "hour": 11,
-          "average_price": 2.037709454
+          "average_price": 2.042070153
         },
         {
           "hour": 12,
-          "average_price": 2.165907772
+          "average_price": 2.159625894
         },
         {
           "hour": 13,
-          "average_price": 2.137602651
+          "average_price": 2.139426412
         },
         {
           "hour": 14,
-          "average_price": 2.109258525
+          "average_price": 2.114723916
         },
         {
           "hour": 15,
-          "average_price": 2.094103944
+          "average_price": 2.099513697
         },
         {
           "hour": 16,
-          "average_price": 2.084378995
+          "average_price": 2.087578996
         },
         {
           "hour": 17,
-          "average_price": 2.077729759
+          "average_price": 2.077264913
         },
         {
           "hour": 18,
-          "average_price": 2.072893864
+          "average_price": 2.068731348
         },
         {
           "hour": 19,
-          "average_price": 2.069174151
+          "average_price": 2.061984342
         },
         {
           "hour": 20,
-          "average_price": 2.066084748
+          "average_price": 2.056590402
         },
         {
           "hour": 21,
-          "average_price": 2.064595188
+          "average_price": 2.053368581
         },
         {
           "hour": 22,
-          "average_price": 2.064194127
+          "average_price": 2.052222674
         },
         {
           "hour": 23,
-          "average_price": 2.064113826
+          "average_price": 2.05206484
         }
       ],
       "besthours": [
@@ -109,103 +109,103 @@
       ]
     },
     "e10": {
-      "station_count": 13425,
+      "station_count": 13761,
       "hourly": [
         {
           "hour": 0,
-          "average_price": 1.823227359
+          "average_price": 1.842274407
         },
         {
           "hour": 1,
-          "average_price": 1.823202945
+          "average_price": 1.842268739
         },
         {
           "hour": 2,
-          "average_price": 1.823197775
+          "average_price": 1.842267305
         },
         {
           "hour": 3,
-          "average_price": 1.823179569
+          "average_price": 1.842261946
         },
         {
           "hour": 4,
-          "average_price": 1.823157669
+          "average_price": 1.842256607
         },
         {
           "hour": 5,
-          "average_price": 1.822259794
+          "average_price": 1.842006589
         },
         {
           "hour": 6,
-          "average_price": 1.819896947
+          "average_price": 1.841076812
         },
         {
           "hour": 7,
-          "average_price": 1.815479095
+          "average_price": 1.839165458
         },
         {
           "hour": 8,
-          "average_price": 1.810411681
+          "average_price": 1.836805227
         },
         {
           "hour": 9,
-          "average_price": 1.805182133
+          "average_price": 1.831135626
         },
         {
           "hour": 10,
-          "average_price": 1.801696005
+          "average_price": 1.820973755
         },
         {
           "hour": 11,
-          "average_price": 1.799298685
+          "average_price": 1.816055781
         },
         {
           "hour": 12,
-          "average_price": 1.956886511
+          "average_price": 1.953653912
         },
         {
           "hour": 13,
-          "average_price": 1.929090861
+          "average_price": 1.934437957
         },
         {
           "hour": 14,
-          "average_price": 1.894674258
+          "average_price": 1.905454032
         },
         {
           "hour": 15,
-          "average_price": 1.874919751
+          "average_price": 1.885404366
         },
         {
           "hour": 16,
-          "average_price": 1.863992713
+          "average_price": 1.869422221
         },
         {
           "hour": 17,
-          "average_price": 1.856922794
+          "average_price": 1.855868176
         },
         {
           "hour": 18,
-          "average_price": 1.851719086
+          "average_price": 1.844810467
         },
         {
           "hour": 19,
-          "average_price": 1.847545497
+          "average_price": 1.836244047
         },
         {
           "hour": 20,
-          "average_price": 1.844003799
+          "average_price": 1.829705232
         },
         {
           "hour": 21,
-          "average_price": 1.842395338
+          "average_price": 1.826312453
         },
         {
           "hour": 22,
-          "average_price": 1.841927425
+          "average_price": 1.825313397
         },
         {
           "hour": 23,
-          "average_price": 1.841815614
+          "average_price": 1.825201854
         }
       ],
       "besthours": [
@@ -213,103 +213,103 @@
       ]
     },
     "e5": {
-      "station_count": 13883,
+      "station_count": 14279,
       "hourly": [
         {
           "hour": 0,
-          "average_price": 1.881600173
+          "average_price": 1.900374562
         },
         {
           "hour": 1,
-          "average_price": 1.881578861
+          "average_price": 1.900368892
         },
         {
           "hour": 2,
-          "average_price": 1.88157366
+          "average_price": 1.900366929
         },
         {
           "hour": 3,
-          "average_price": 1.881556456
+          "average_price": 1.90036139
         },
         {
           "hour": 4,
-          "average_price": 1.881535096
+          "average_price": 1.900355988
         },
         {
           "hour": 5,
-          "average_price": 1.880576578
+          "average_price": 1.900099032
         },
         {
           "hour": 6,
-          "average_price": 1.878160553
+          "average_price": 1.899157412
         },
         {
           "hour": 7,
-          "average_price": 1.873587686
+          "average_price": 1.89723528
         },
         {
           "hour": 8,
-          "average_price": 1.868440505
+          "average_price": 1.894869451
         },
         {
           "hour": 9,
-          "average_price": 1.863188234
+          "average_price": 1.889192218
         },
         {
           "hour": 10,
-          "average_price": 1.85966985
+          "average_price": 1.879063569
         },
         {
           "hour": 11,
-          "average_price": 1.857402975
+          "average_price": 1.874154218
         },
         {
           "hour": 12,
-          "average_price": 2.014661034
+          "average_price": 2.010964194
         },
         {
           "hour": 13,
-          "average_price": 1.987413226
+          "average_price": 1.992291537
         },
         {
           "hour": 14,
-          "average_price": 1.953083673
+          "average_price": 1.963533116
         },
         {
           "hour": 15,
-          "average_price": 1.933418987
+          "average_price": 1.943654218
         },
         {
           "hour": 16,
-          "average_price": 1.922457391
+          "average_price": 1.927748854
         },
         {
           "hour": 17,
-          "average_price": 1.91534037
+          "average_price": 1.914258147
         },
         {
           "hour": 18,
-          "average_price": 1.910051522
+          "average_price": 1.903240969
         },
         {
           "hour": 19,
-          "average_price": 1.905839583
+          "average_price": 1.894706434
         },
         {
           "hour": 20,
-          "average_price": 1.902281908
+          "average_price": 1.888192294
         },
         {
           "hour": 21,
-          "average_price": 1.900697838
+          "average_price": 1.884804166
         },
         {
           "hour": 22,
-          "average_price": 1.900211003
+          "average_price": 1.883805078
         },
         {
           "hour": 23,
-          "average_price": 1.900093843
+          "average_price": 1.883691963
         }
       ],
       "besthours": [
